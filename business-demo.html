@@ -25,7 +25,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WH81YDKPS6');
   </script>
-  <link rel="stylesheet" href="business-demo.css?v=2">
+  <link rel="stylesheet" href="business-demo.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -51,6 +51,7 @@
           <button type="button" class="demo-nav-btn" data-tab="quotes"><span class="nav-icon icon-invoice" aria-hidden="true"></span>Quotes</button>
           <button type="button" class="demo-nav-btn" data-tab="invoices"><span class="nav-icon icon-invoice" aria-hidden="true"></span>Invoices</button>
           <button type="button" class="demo-nav-btn" data-tab="customers"><span class="nav-icon icon-customers" aria-hidden="true"></span>Customers</button>
+          <button type="button" class="demo-nav-btn" data-tab="expenses"><span class="nav-icon icon-invoice" aria-hidden="true"></span>Expenses</button>
           <button type="button" class="demo-nav-btn" data-tab="branding"><span class="nav-icon icon-branding" aria-hidden="true"></span>Branding</button>
         </nav>
         <button type="button" id="btnResetDemo" class="demo-nav-btn reset-btn"><span aria-hidden="true">↺</span> Reset demo</button>
@@ -71,6 +72,10 @@
           <div class="payment-card">
             <div class="payment-copy"><h3>Payment progress</h3><p><strong id="dPaidPercent">0%</strong> of invoiced value collected</p></div>
             <div class="payment-visual"><div class="payment-track" id="dPaymentTrack" role="img" aria-label="0% of invoiced value collected"><span></span></div><div class="payment-legend"><span>Received</span><span>Outstanding</span></div></div>
+          </div>
+          <div class="payment-card">
+            <div class="payment-copy"><h3>Demo cash flow</h3><p>Payments received minus recorded expenses</p></div>
+            <div class="cash-demo-totals"><span>Expenses <strong id="dExpenses">£0.00</strong></span><span>Net cash flow <strong id="dCashFlow">£0.00</strong></span></div>
           </div>
           <section class="table-card" aria-labelledby="recentHeading">
             <div class="section-heading"><h3 id="recentHeading">Recent invoices</h3><button type="button" class="text-btn" id="btnViewInvoices">View all invoices</button></div>
@@ -126,6 +131,20 @@
           <section class="table-card"><div class="section-heading"><h3>Customer directory</h3></div><div id="custListTable"></div></section>
         </section>
 
+        <section id="tab-expenses" class="demo-tab" hidden>
+          <div class="panel-heading"><div><h2 tabindex="-1">Expenses</h2><p>Record a cost and see how it changes the cash flow on your overview.</p></div></div>
+          <form id="demoExpenseForm" class="editor">
+            <h3>Record a sample expense</h3>
+            <div class="editor-fields invoice-fields">
+              <label>Description<input id="dExpenseDesc" maxlength="100" placeholder="e.g. Replacement valve" required></label>
+              <label>Category<select id="dExpenseCategory"><option>Parts &amp; materials</option><option>Fuel &amp; travel</option><option>Tools &amp; equipment</option><option>Subcontractors</option><option>Other</option></select></label>
+              <label>Amount (£)<input id="dExpenseAmount" type="number" min="0.01" max="9999999.99" step="0.01" required></label>
+              <button class="demo-btn" type="submit">Add expense</button>
+            </div>
+          </form>
+          <section id="expenseList" class="table-card" aria-label="Sample expenses"></section>
+        </section>
+
         <section id="tab-branding" class="demo-tab" hidden>
           <div class="panel-heading"><div><h2 tabindex="-1">Branding</h2><p>See how your business name and colour appear on a sample invoice.</p></div></div>
           <div class="branding-layout">
@@ -147,6 +166,6 @@
   </main>
   <div id="pdfSampleTemplate" hidden></div>
   <script src="js/html2pdf.bundle.min.js"></script>
-  <script src="js/business-demo.js?v=2"></script>
+  <script src="js/business-demo.js?v=3"></script>
 </body>
 </html>

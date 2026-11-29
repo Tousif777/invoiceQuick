@@ -7,6 +7,7 @@
       { id: 'c1', name: 'Northstar Property Management', email: 'accounts@northstar.example' },
       { id: 'c2', name: 'Oakwood Bakery Ltd', email: 'david@oakwood.example' }
     ],
+    expenses: [{ description: 'Boiler service parts', category: 'Parts & materials', amountMinor: 6500 }],
     quotes: [{ id: 'q1', customer: 'Oakwood Bakery Ltd', desc: 'Replace kitchen mixer tap', amount: 180 }],
     invoices: [
       { id: 'i1', number: 'INV-1001', customer: 'Northstar Property Management', desc: 'Boiler inspection & valve replacement', amount: 420, status: 'Paid' },
@@ -29,6 +30,7 @@
       if (Array.isArray(saved?.invoices) && Array.isArray(saved?.customers)) {
         return {
           ...saved,
+          expenses: Array.isArray(saved.expenses) ? saved.expenses : structuredClone(defaults.expenses),
           quotes: Array.isArray(saved.quotes) ? saved.quotes : structuredClone(defaults.quotes),
           brandName: String(saved.brandName || defaults.brandName),
           accentColor: /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor : defaults.accentColor
@@ -106,6 +108,7 @@
       total += pennies;
       if (invoice.status === 'Paid') paid += pennies;
     });
+    renderExpenses(paid);
     const percentage = total ? Math.round(paid / total * 100) : 0;
     $('dInvoiced').textContent = money(total / 100);
     $('dPaid').textContent = money(paid / 100);
@@ -227,6 +230,28 @@
     save('Branding applied.');
   });
 
+  function renderExpenses(paid) {
+    const spent = state.expenses.reduce((sum, expense) => sum + expense.amountMinor, 0);
+    $('dExpenses').textContent = money(spent / 100);
+    $('dCashFlow').textContent = money((paid - spent) / 100);
+    $('expenseList').innerHTML = '<div class="section-heading"><h3>Sample expenses</h3></div>' + state.expenses.map(expense =>
+      `<div class="quote-row"><div><strong>${escape(expense.description)}</strong><small>${escape(expense.category)}</small></div><strong>${money(expense.amountMinor / 100)}</strong></div>`
+    ).join('');
+  }
+
+  $('demoExpenseForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const description = $('dExpenseDesc').value.trim();
+    const amountMinor = Math.round($('dExpenseAmount').valueAsNumber * 100);
+    if (!description || !Number.isFinite(amountMinor) || amountMinor < 1) {
+      announce('Enter a description and a positive amount.');
+      return;
+    }
+    state.expenses.unshift({ description, category: $('dExpenseCategory').value, amountMinor });
+    event.target.reset();
+    save('Expense recorded. Your cash flow has been updated.');
+  });
+
   let previewedQuoteId = null;
 
   function renderQuotes() {
@@ -300,6 +325,7 @@
     if (!window.confirm('Reset the demo and remove your sample changes?')) return;
     state = structuredClone(defaults);
     previewedQuoteId = null;
+    $('demoExpenseForm').reset();
     $('demoQuoteForm').reset();
     $('demoInvForm').reset();
     $('demoCustForm').reset();
