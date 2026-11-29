@@ -7,6 +7,7 @@
       { id: 'c1', name: 'Northstar Property Management', email: 'accounts@northstar.example' },
       { id: 'c2', name: 'Oakwood Bakery Ltd', email: 'david@oakwood.example' }
     ],
+    quotes: [{ id: 'q1', customer: 'Oakwood Bakery Ltd', desc: 'Replace kitchen mixer tap', amount: 180 }],
     invoices: [
       { id: 'i1', number: 'INV-1001', customer: 'Northstar Property Management', desc: 'Boiler inspection & valve replacement', amount: 420, status: 'Paid' },
       { id: 'i2', number: 'INV-1002', customer: 'Oakwood Bakery Ltd', desc: 'Commercial drainage service', amount: 288, status: 'Overdue' },
@@ -28,6 +29,7 @@
       if (Array.isArray(saved?.invoices) && Array.isArray(saved?.customers)) {
         return {
           ...saved,
+          quotes: Array.isArray(saved.quotes) ? saved.quotes : structuredClone(defaults.quotes),
           brandName: String(saved.brandName || defaults.brandName),
           accentColor: /^#[0-9a-f]{6}$/i.test(saved.accentColor) ? saved.accentColor : defaults.accentColor
         };
@@ -92,13 +94,14 @@
   }
 
   function render() {
+    renderQuotes();
     $('demoBrandTitle').textContent = state.brandName;
     $('demoInitials').textContent = state.brandName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
     $('demoRoot').style.setProperty('--demo-accent', state.accentColor);
 
     let total = 0;
     let paid = 0;
-    state.invoices.forEach((invoice) => {
+    state.invoices.filter((invoice) => invoice.status !== 'Draft').forEach((invoice) => {
       const pennies = Math.round(Number(invoice.amount) * 100);
       total += pennies;
       if (invoice.status === 'Paid') paid += pennies;
@@ -224,9 +227,80 @@
     save('Branding applied.');
   });
 
+  let previewedQuoteId = null;
+
+  function renderQuotes() {
+    const select = $('dQuoteCustomer');
+    const selected = select.value;
+    select.replaceChildren(...state.customers.map((customer) => new Option(customer.name, customer.id)));
+    if (state.customers.some((customer) => customer.id === selected)) select.value = selected;
+    $('quoteList').innerHTML = '<div class="section-heading"><h3>Sample quotes</h3></div>' + state.quotes.map((quote) => {
+      const invoice = state.invoices.find((item) => item.id === quote.invoiceId);
+      const status = invoice ? 'Converted' : quote.approved ? 'Approved' : 'Awaiting approval';
+      const action = invoice ? 'Open draft invoice' : quote.approved ? 'Convert to invoice' : 'Preview customer approval';
+      return `<div class="quote-row"><div><strong>${escape(quote.desc)}</strong><small>${escape(quote.customer)} · ${money(quote.amount)} · ${status}</small></div><button type="button" class="row-btn" data-quote-id="${escape(quote.id)}">${action}</button></div>`;
+    }).join('');
+
+    const quote = state.quotes.find((entry) => entry.id === previewedQuoteId && !entry.approved);
+    $('quotePreview').hidden = !quote;
+    if (quote) {
+      $('quotePreviewBusiness').textContent = 'Quote from ' + state.brandName;
+      $('quotePreviewDetails').textContent = quote.customer + ' · ' + quote.desc + ' · ' + money(quote.amount);
+    }
+  }
+
+  $('demoQuoteForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const customer = state.customers.find((entry) => entry.id === $('dQuoteCustomer').value);
+    const desc = $('dQuoteDesc').value.trim();
+    if (!customer || !desc) {
+      announce('Choose a customer and enter a service description.');
+      return;
+    }
+    state.quotes.unshift({ id: crypto.randomUUID(), customer: customer.name, desc, amount: $('dQuoteAmount').valueAsNumber });
+    event.target.reset();
+    save('Sample quote created.');
+  });
+
+  $('quoteList').addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-quote-id]');
+    const quote = button && state.quotes.find((entry) => entry.id === button.dataset.quoteId);
+    if (!quote) return;
+
+    const invoice = state.invoices.find((item) => item.id === quote.invoiceId);
+    if (invoice) {
+      switchTab('invoices');
+      announce(invoice.number + ' is already linked to this quote.');
+      return;
+    }
+    if (!quote.approved) {
+      previewedQuoteId = quote.id;
+      renderQuotes();
+      $('quotePreviewHeading').focus();
+      return;
+    }
+    const lastNumber = state.invoices.reduce((highest, item) => Math.max(highest, Number(item.number.replace('INV-', '')) || 0), 1000);
+    const number = 'INV-' + (lastNumber + 1);
+    quote.invoiceId = crypto.randomUUID();
+    state.invoices.unshift({ id: quote.invoiceId, number, customer: quote.customer, desc: quote.desc, amount: quote.amount, status: 'Draft' });
+    switchTab('invoices');
+    save(number + ' created as a draft from the approved quote.');
+  });
+
+  $('btnApproveQuote').addEventListener('click', () => {
+    const quote = state.quotes.find((entry) => entry.id === previewedQuoteId);
+    if (!quote || quote.approved) return;
+    quote.approved = true;
+    previewedQuoteId = null;
+    save('Sample quote approved. You can now convert it to an invoice.');
+    $('quoteList').querySelector('button[data-quote-id="' + CSS.escape(quote.id) + '"]').focus();
+  });
+
   $('btnResetDemo').addEventListener('click', () => {
     if (!window.confirm('Reset the demo and remove your sample changes?')) return;
     state = structuredClone(defaults);
+    previewedQuoteId = null;
+    $('demoQuoteForm').reset();
     $('demoInvForm').reset();
     $('demoCustForm').reset();
     syncBrandForm();

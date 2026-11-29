@@ -25,7 +25,7 @@
     gtag('js', new Date());
     gtag('config', 'G-WH81YDKPS6');
   </script>
-  <link rel="stylesheet" href="business-demo.css">
+  <link rel="stylesheet" href="business-demo.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -38,7 +38,7 @@
     <div class="intro">
       <div class="intro-copy">
         <h1>Try your new<br><em>invoicing workspace.</em></h1>
-        <p>Create a sample invoice, record a payment, or try your own branding. Demo changes stay in this browser.</p>
+        <p>Try quote approvals, create a sample invoice, or preview your own branding. Demo changes stay in this browser.</p>
       </div>
       <div class="demo-indicator"><span></span> Interactive demo</div>
     </div>
@@ -48,6 +48,7 @@
         <div class="workspace-brand"><span class="workspace-avatar" id="demoInitials">AP</span><div><strong id="demoBrandTitle">Acme Plumbing &amp; Heating</strong><small>Sample workspace</small></div></div>
         <nav class="workspace-nav" aria-label="Demo workspace">
           <button type="button" class="demo-nav-btn active" data-tab="dashboard" aria-current="page"><span class="nav-icon icon-dashboard" aria-hidden="true"></span>Overview</button>
+          <button type="button" class="demo-nav-btn" data-tab="quotes"><span class="nav-icon icon-invoice" aria-hidden="true"></span>Quotes</button>
           <button type="button" class="demo-nav-btn" data-tab="invoices"><span class="nav-icon icon-invoice" aria-hidden="true"></span>Invoices</button>
           <button type="button" class="demo-nav-btn" data-tab="customers"><span class="nav-icon icon-customers" aria-hidden="true"></span>Customers</button>
           <button type="button" class="demo-nav-btn" data-tab="branding"><span class="nav-icon icon-branding" aria-hidden="true"></span>Branding</button>
@@ -91,6 +92,27 @@
           <section class="table-card"><div class="section-heading"><h3>All invoices</h3></div><div id="invListTable"></div></section>
         </section>
 
+        <section id="tab-quotes" class="demo-tab" hidden>
+          <div class="panel-heading"><div><h2 tabindex="-1">Quotes</h2><p>Create a quote, preview the customer approval page, and convert it to a draft invoice.</p></div></div>
+          <form id="demoQuoteForm" class="editor">
+            <h3>New sample quote</h3>
+            <div class="editor-fields invoice-fields">
+              <label>Customer<select id="dQuoteCustomer" required></select></label>
+              <label>Service description<input id="dQuoteDesc" maxlength="160" required></label>
+              <label>Amount (£)<input id="dQuoteAmount" type="number" min="1" max="9999999.99" step="0.01" required></label>
+              <button class="demo-btn" type="submit">Create quote</button>
+            </div>
+          </form>
+          <div id="quoteList" class="table-card"></div>
+          <section id="quotePreview" class="editor quote-preview" aria-labelledby="quotePreviewHeading" hidden>
+            <h3 id="quotePreviewHeading" tabindex="-1">Customer preview</h3>
+            <p id="quotePreviewBusiness"></p>
+            <p id="quotePreviewDetails"></p>
+            <p>In this demo, you can approve the quote yourself. No link or email is sent.</p>
+            <button type="button" class="demo-btn" id="btnApproveQuote">Approve sample quote</button>
+          </section>
+        </section>
+
         <section id="tab-customers" class="demo-tab" hidden>
           <div class="panel-heading"><div><h2 tabindex="-1">Customers</h2><p>Add a customer to use on your next sample invoice.</p></div></div>
           <form id="demoCustForm" class="editor">
@@ -125,6 +147,6 @@
   </main>
   <div id="pdfSampleTemplate" hidden></div>
   <script src="js/html2pdf.bundle.min.js"></script>
-  <script src="js/business-demo.js"></script>
+  <script src="js/business-demo.js?v=2"></script>
 </body>
 </html>
