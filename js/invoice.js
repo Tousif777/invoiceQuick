@@ -1833,13 +1833,69 @@ ${sender}`;
     if (customInput) customInput.value = color;
   }
 
+  function paymentTarget(raw) {
+    const value = String(raw || '').trim();
+    if (!value || new TextEncoder().encode(value).length > 1800 || /[\u0000-\u001f\u007f]/.test(value)) return null;
+
+    const upiId = /^[a-z0-9._-]+@[a-z0-9]+$/i;
+    if (upiId.test(value)) {
+      const uri = new URL('upi://pay');
+      uri.searchParams.set('pa', value);
+      uri.searchParams.set('pn', String(state.fromName || '').trim().slice(0, 100) || 'Invoice payment');
+      return { qr: uri.href, href: uri.href };
+    }
+
+    if (/^[a-z][a-z\d+.-]*:/i.test(value)) {
+      try {
+        const uri = new URL(value);
+        if (uri.username || uri.password) return null;
+        const webPayment = /^https?:\/\//i.test(value) && (uri.protocol === 'https:' || uri.protocol === 'http:');
+        const upiPayment = uri.protocol === 'upi:' && uri.hostname === 'pay' && upiId.test(uri.searchParams.get('pa') || '');
+        if (webPayment || upiPayment) return { qr: uri.href, href: uri.href };
+      } catch {
+        // Keep invalid or unsupported URLs out of the invoice.
+      }
+      return null;
+    }
+
+    // Existing drafts may contain a plain wallet address. Keep it scannable.
+    return { qr: value, href: null };
+  }
+
   function renderQrCode() {
     const container = document.getElementById('qrCodeOutput');
-    if (!container) return;
+    const link = document.getElementById('paymentLink');
+    const caption = container?.nextElementSibling;
+    if (!container || !link || !caption) return;
 
-    const data = (state.qrLink || 'https://paypal.me/').trim();
-    const safeUrl = encodeURIComponent(data);
-    container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${safeUrl}" alt="Payment QR Code" style="width: 100%; height: 100%; object-fit: contain; border-radius: 4px;" loading="lazy">`;
+    const target = state.showQr ? paymentTarget(state.qrLink) : null;
+    container.replaceChildren();
+    link.hidden = !target?.href;
+    if (target?.href) link.href = target.href;
+    else link.removeAttribute('href');
+
+    if (target && typeof window.qrcode === 'function') {
+      try {
+        const code = window.qrcode(0, 'M');
+        window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs['UTF-8'];
+        code.addData(target.qr, 'Byte');
+        code.make();
+        const image = document.createElement('img');
+        image.alt = 'Payment QR code';
+        image.src = code.createDataURL(6);
+        container.appendChild(image);
+      } catch {
+        // A long URL can exceed the QR capacity after URL encoding. Its link still works.
+      }
+    }
+    container.hidden = !container.firstElementChild;
+    caption.hidden = container.hidden;
+    const feedback = document.getElementById('qrFeedback');
+    if (feedback) {
+      feedback.textContent = state.qrLink?.trim() && !target && state.showQr
+        ? 'Enter a valid payment URL, UPI ID, or wallet address.'
+        : target?.href && container.hidden ? 'The payment link works, but this address could not be encoded as a QR code.' : '';
+    }
   }
 
   function populateInputs() {
@@ -1989,6 +2045,7 @@ ${sender}`;
           if (key === 'taxRate' || key === 'discountRate' || key === 'shippingAmount' || key === 'amountPaid') {
             updateTotals();
           }
+          if (key === 'fromName' && state.showQr) renderQrCode();
           if (key === 'poNumber') {
             updatePoVisibility();
           }
@@ -2352,7 +2409,10 @@ ${sender}`;
       const unitLabel = copy.querySelector('#colUnitLabel');
       if (unitLabel) copy.querySelector('#btnToggleUnit')?.replaceWith(unitLabel);
       if (!state.signatureData && (!state.signerName || state.signerName === DEFAULT_STATE.signerName)) copy.querySelector('#signatureSection')?.remove();
-      if (!state.qrLink?.trim()) copy.querySelector('#qrSection')?.remove();
+      const paymentSection = copy.querySelector('#qrSection');
+      if (paymentSection && (!state.showQr || !paymentSection.querySelector('#qrCodeOutput img, #paymentLink[href]'))) {
+        paymentSection.remove();
+      }
       copy.querySelectorAll('.print-hide, .logo-prompt, .logo-empty-state, .logo-upload-box:not(.has-logo), .col-action, button, select, input, canvas').forEach((node) => node.remove());
       copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
       copy.removeAttribute('id');
@@ -2480,6 +2540,7 @@ ${sender}`;
         await window.html2pdf().set({
           margin: [8, 10, 8, 10],
           filename: `${invNum}_${client}.pdf`,
+          enableLinks: true,
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 1024, windowHeight: 1200, backgroundColor: '#ffffff' },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
@@ -2496,7 +2557,7 @@ ${sender}`;
               if (element.getClientRects().length === 0) return bottom;
               return Math.max(bottom, element.getBoundingClientRect().bottom - contentTop);
             }, container.scrollHeight);
-          // Leave clearance for the SVG payment code and the footer after rasterization.
+          // Leave clearance for the payment QR code and the footer after rasterization.
           const tailSpace = container.querySelector('.qr-code-output svg, .qr-code-output img') ? 72 : 12;
           container.style.minHeight = Math.ceil(contentBottom + tailSpace) + 'px';
         }).save();
@@ -2972,6 +3033,7 @@ ${sender}`;
       btnRemoveQr.addEventListener('click', () => {
         state.showQr = false;
         renderSectionVisibility();
+        renderQrCode();
         saveToStorage();
       });
     }

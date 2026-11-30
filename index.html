@@ -189,6 +189,7 @@
     .btn-social:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-social:active { transform: translateY(0); }
 
+    .qr-code-output[hidden] { display: none; }
   </style>
 </head>
 <body class="invoice-home">
@@ -619,12 +620,14 @@ Routing: 987654321</textarea>
             <div class="qr-content-flex">
               <div class="qr-code-canvas-wrap" id="qrContainer" title="Scan to pay">
                 <!-- QR Code SVG injected dynamically -->
-                <div id="qrCodeOutput" class="qr-code-output"></div>
-                <span class="qr-caption">Scan to Pay</span>
+                <div id="qrCodeOutput" class="qr-code-output" hidden></div>
+                <span class="qr-caption" hidden>Scan to Pay</span>
+                <a id="paymentLink" target="_blank" rel="noopener noreferrer" hidden style="font-size:.8rem;font-weight:700;color:#3730a3;text-decoration:underline">Pay now</a>
               </div>
               <div class="qr-input-wrap print-hide">
                 <input type="text" id="qrLinkInput" class="table-input" placeholder="Paste Stripe/PayPal link or UPI/wallet address..." style="font-size: 0.85rem; border: 1px solid var(--border-input); border-radius: 4px; padding: 6px 10px;">
-                <span style="font-size: 0.72rem; color: var(--text-dim); display: block; margin-top: 4px;">Generates instant payment QR for your clients</span>
+                <span style="font-size:0.75rem;color:var(--text-muted);display:block;margin-top:4px">Payment links and QR codes appear on shared invoices and PDFs.</span>
+                <p id="qrFeedback" role="status" style="font-size:.75rem;color:#991b1b"></p>
               </div>
             </div>
           </div>
@@ -1257,7 +1260,8 @@ Routing: 987654321</textarea>
   <!-- High-Precision Client-Side PDF Engine -->
   <script src="js/html2pdf.bundle.min.js"></script>
   <!-- Core Script -->
-  <script src="js/invoice.js?v=9"></script>
+  <script src="js/qrcode-generator.js"></script>
+  <script src="js/invoice.js?v=10"></script>
   <!-- PWA Service Worker Registration -->
   <script>
     document.querySelector('.home-start').addEventListener('click', (event) => {
