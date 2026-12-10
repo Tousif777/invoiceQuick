@@ -89,4 +89,14 @@ The [OpenSEO Backlink Checker](https://openseo.so/backlink-checker) reported the
 | 2 | [WP Engine web design invoice guide](https://wpengine.com/blog/web-design-invoice-how-to/) | The live guide links to Invoice Generator. Offer an editable graphic design invoice example with hours, fixed fees, and deposits. |
 | 3 | [DEV invoice and quote guide](https://dev.to/chen_stone_e708819da6178a/free-invoice-estimate-and-quote-generators-no-signup-3dmp) | The guide names Invoice Generator and explains document types. Offer the no-signup quote editor as an example readers can try. |
 
-The three proposed QuickBillFree destination pages returned HTTP 200 when checked. [Draft pitches and the GitHub entry](../marketing/partner-outreach.md#december-10-drafts) are prepared for review. Publication and acceptance remain pending.
+The three proposed QuickBillFree destination pages returned HTTP 200 when checked. The [original outreach copy](../marketing/partner-outreach.md#december-10-drafts) is saved for reference.
+
+### December 10 outreach sent
+
+| Recipient | Submission | Status |
+| --- | --- | --- |
+| Awesome Freelance Tools | [QuickBillFree listing pull request #29](https://github.com/kleogeos/awesome-freelance-tools/pull/29) | Open for maintainer review. |
+| WP Engine | Email sent to its published general contact with a request to forward it to the team that maintains the web design invoice guide. | Gmail confirmed sent. |
+| Chen Stone | Email sent to the published BillToPDF contact listed on the site linked from Chen’s DEV profile. | Gmail confirmed sent. |
+
+Placement decisions are pending.
