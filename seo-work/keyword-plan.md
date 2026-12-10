@@ -99,3 +99,21 @@ Validation: all 80 sitemap resources resolve locally; metadata, canonical, local
 Publication: this batch is local and has not been deployed by the assistant. `git push --dry-run` cannot authenticate to GitHub. Google indexing and ranking changes remain unmeasured. GA4 currently reports zero key events; changing its key-event configuration is separate from these source changes and was not performed.
 
 Primary sources: [Invoice-Generator.com](https://invoice-generator.com/), [Zoho free generator](https://www.zoho.com/us/invoice/free-invoice-generator.html), [Zoho document comparison](https://www.zoho.com/billing/academy/invoicing-operations/difference-invoice-bill-receipt.html), [Zoho partial-payment receipt guidance](https://www.zoho.com/inventory/help/sales-orders/invoices.html), [Google people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
+
+## December 10: OpenSEO keyword research
+
+The [OpenSEO Keyword Generator](https://openseo.so/keyword-generator) returned U.S. estimates for four seeds: invoice generator, invoice template, receipt maker, and blank invoice PDF. Volumes are estimated monthly Google searches. Difficulty is OpenSEO's 0–100 estimate. Close variants can share the same volume, so the rows should not be added together.
+
+| OpenSEO keyword | U.S. monthly estimate | Difficulty | Target page |
+| --- | ---: | ---: | --- |
+| free invoice generator | 40,500 | 50 | `/` |
+| invoice generator with logo | 12,100 | 60 | `/` |
+| invoice template free | 33,100 | 40 | `/invoice-templates.html` |
+| invoice template google docs | 9,900 | 0 | `/google-docs-invoice-template.html` |
+| invoice template word | 9,900 | 15 | `/google-docs-invoice-template.html` |
+| invoice format template excel | 4,400 | 17 | `/excel-invoice-template.html` |
+| free receipt maker | 2,900 | 4 | `/receipt-maker.html` |
+| free receipt maker pdf | 880 | 22 | `/receipt-maker.html` |
+| blank invoice pdf | 480 | 34 | `/blank-invoice-pdf.html` |
+
+QuickBillFree's last 28 days of Search Console data helped validate the page assignments. The homepage owns online invoice creation and mentions how to add a logo. The template directory helps visitors choose a format, while the individual pages provide the specific download or editor. Word and Google Docs use the same DOCX, so both are covered on one page. The receipt maker explains how to record a payment and export a PDF. The changes update six existing pages, their relevant metadata, and the template links. No new landing pages were created.

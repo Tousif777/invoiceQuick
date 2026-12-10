@@ -106,3 +106,47 @@ Hope it's helpful for members!
 - **Day 5:** Send initial pitches to Targets 6–10 (Career portals, Remote lists, VA communities).
 - **Day 7:** Follow up politely on unread emails (1 gentle follow-up: *"Just floating this to the top of your inbox in case it's helpful for your readers"*).
 - **Day 9:** Log responses, confirm publication links, and test UTM parameters.
+
+## December 10 drafts
+
+### Awesome Freelance Tools
+
+**Pull request title**
+Add QuickBillFree to Invoicing & Payments
+
+**Proposed README entry**
+
+```markdown
+- [QuickBillFree](https://quickbillfree.com/freelance-invoice-generator.html) — create a freelance invoice in your browser and download a PDF without signing up (maker).
+```
+
+**Pull request body**
+
+> I’m the maker of QuickBillFree. This adds the freelance invoice editor to Invoicing & Payments. It includes examples for hourly and fixed-fee work, and readers can export a PDF without creating an account.
+
+[Contribution guidelines](https://github.com/kleogeos/awesome-freelance-tools/blob/main/CONTRIBUTING.md)
+
+### WP Engine
+
+**Subject**
+Editable invoice example for your web design invoicing guide
+
+Hi WP Engine editorial team,
+
+I built QuickBillFree and saw that your web design invoicing guide includes a template example. If you update the guide, this editable design invoice gives readers a way to try hourly and fixed-fee line items, add a deposit, and export a PDF without creating an account.
+
+https://quickbillfree.com/graphic-designer-invoice-generator.html
+
+Thanks,
+Tousif
+QuickBillFree
+
+[Web design invoice guide](https://wpengine.com/blog/web-design-invoice-how-to/)
+
+### DEV guide author
+
+Hi Chen, your table showing when to send an estimate, quote, invoice, or receipt makes the differences easy to follow. I build QuickBillFree and wanted to share its free quote editor in case you expand the examples. It lets readers enter a scope and itemized prices, set a validity date in the notes, and export a quote PDF without signing up.
+
+https://quickbillfree.com/quote-maker.html
+
+[DEV guide](https://dev.to/chen_stone_e708819da6178a/free-invoice-estimate-and-quote-generators-no-signup-3dmp)

@@ -69,3 +69,24 @@ QuestStack's availability check returned HTTP 403 during the latest batch; no li
 - Verified the new A4 PDF download is live (HTTP 200 and valid PDF header).
 
 The campaign now has seven accepted submissions overall: CareerFlora has a public HTML entry, TechTools has a publicly retrievable API listing, PostLaunchKit has a verified live directory page, and four submissions await public placement verification. These are distribution placements/applications, not measured new users or guaranteed ranking gains.
+
+## December 10 OpenSEO backlink check
+
+The [OpenSEO Backlink Checker](https://openseo.so/backlink-checker) reported these DataForSEO figures. The free checker shows up to 15 sample links, one per referring domain. The November check above inspected a list of known campaign URLs, so its totals describe a different set of pages.
+
+| Domain | DataForSEO rank | Backlinks | Referring domains | Broken backlinks |
+| --- | ---: | ---: | ---: | ---: |
+| quickbillfree.com | 4/100 | 18 | 11 | 0 |
+| invoice-generator.com | 44/100 | 3,038 | 1,240 | 8 |
+
+- Confirmed live HTML links from the [DEV build article](https://dev.to/tousif777/why-i-built-a-100-client-side-pdf-invoice-generator-zero-backend-zero-signup-519b), [PostLaunchKit](https://postlaunchkit.com/directory/quickbillfree/), [One’s Vibe](https://onesvibe.app/projects/quickbillfree), and [Safety’s npm package page](https://getsafety.com/packages/npm/quickbill-invoice). The DEV article links to the homepage, blank PDF, VAT calculator, and no-signup comparison. The two directory links are marked nofollow.
+- OpenSEO reported a QuickBillFree link in the Awesome Vibe-Coded Apps repository. The current GitHub page returned HTTP 200, but its fetched HTML contained no QuickBillFree link. One’s Vibe still links directly to the site, so the GitHub listing is a possible refresh rather than a confirmed restoration.
+- The sample included domain-list pages and pages advertising private blog network links. The outreach drafts focus on resource pages that already help readers choose an invoicing tool.
+
+| Priority | Source | Evidence and matching resource |
+| --- | --- | --- |
+| 1 | [Awesome Freelance Tools](https://github.com/kleogeos/awesome-freelance-tools/blob/main/CONTRIBUTING.md) | Its maintainer invites pull requests for free freelance tools with maker disclosure. Suggest the freelance invoice editor in **Invoicing & Payments**. |
+| 2 | [WP Engine web design invoice guide](https://wpengine.com/blog/web-design-invoice-how-to/) | The live guide links to Invoice Generator. Offer an editable graphic design invoice example with hours, fixed fees, and deposits. |
+| 3 | [DEV invoice and quote guide](https://dev.to/chen_stone_e708819da6178a/free-invoice-estimate-and-quote-generators-no-signup-3dmp) | The guide names Invoice Generator and explains document types. Offer the no-signup quote editor as an example readers can try. |
+
+The three proposed QuickBillFree destination pages returned HTTP 200 when checked. [Draft pitches and the GitHub entry](../marketing/partner-outreach.md#december-10-drafts) are prepared for review. Publication and acceptance remain pending.

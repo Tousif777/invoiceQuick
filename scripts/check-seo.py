@@ -6,10 +6,11 @@ import json
 from pathlib import Path
 import re
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
+HOME_URL = 'https://quickbillfree.com/'
 
 class Page(HTMLParser):
     def __init__(self):
@@ -20,6 +21,8 @@ class Page(HTMLParser):
         self.descriptions = []
         self.canonicals = []
         self.links = []
+        self.anchors = []
+        self.robots = []
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == 'h1':
@@ -28,8 +31,12 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == 'meta' and a.get('name') == 'description':
             self.descriptions.append(a.get('content', ''))
+        if tag == 'meta' and a.get('name', '').lower() in ('robots', 'googlebot'):
+            self.robots.extend(re.split(r'[,\s]+', a.get('content', '').lower()))
         if tag == 'link' and a.get('rel') == 'canonical':
             self.canonicals.append(a.get('href', ''))
+        if tag == 'a' and a.get('href') and 'nofollow' not in a.get('rel', '').lower().split():
+            self.anchors.append(a['href'])
         for attr in ('href', 'src'):
             if a.get(attr):
                 self.links.append(a[attr])
@@ -44,8 +51,14 @@ def main():
     errors = []
     pages = []
     canonicals = []
+    outgoing = {}
     schema_count = 0
     xml_resources = 0
+    try:
+        ET.parse(ROOT / 'feed.xml')
+        xml_resources += 1
+    except (OSError, ET.ParseError) as exc:
+        errors.append(f'Invalid RSS feed: {exc}')
     sitemap = ET.parse(ROOT / 'sitemap.xml')
     urls = [node.text for node in sitemap.findall('.//{*}loc')]
     if len(urls) != len(set(urls)):
@@ -79,7 +92,13 @@ def main():
             errors.append(f'{name}: expected one nonempty description')
         if page.canonicals != [url]:
             errors.append(f'{name}: canonical differs from sitemap: {page.canonicals}')
+        if 'noindex' in page.robots or 'none' in page.robots:
+            errors.append(f'{name}: noindex page is in the sitemap')
         canonicals.extend(page.canonicals)
+        outgoing[url] = set()
+        for href in page.anchors:
+            target = urlsplit(urljoin(url, href))
+            outgoing[url].add(urlunsplit(target._replace(query='', fragment='')))
         for raw in re.findall(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>', source, re.S):
             try:
                 data = json.loads(raw)
@@ -105,6 +124,16 @@ def main():
     for canonical, count in Counter(canonicals).items():
         if count > 1:
             errors.append(f'Duplicate canonical: {canonical}')
+    reachable = set()
+    pending = [HOME_URL]
+    while pending:
+        url = pending.pop()
+        if url in reachable or url not in outgoing:
+            continue
+        reachable.add(url)
+        pending.extend(outgoing[url] - reachable)
+    for url in outgoing.keys() - reachable:
+        errors.append(f'Sitemap page has no crawlable path from the homepage through sitemap pages: {url}')
     report = {'sitemap_urls': len(urls), 'pages_checked': len(pages), 'xml_resources_checked': xml_resources, 'valid_json_ld_blocks': schema_count, 'errors': sorted(set(errors)), 'pages': pages}
     output = ROOT / 'seo-work'
     output.mkdir(exist_ok=True)
