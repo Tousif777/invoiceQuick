@@ -117,3 +117,19 @@ The [OpenSEO Keyword Generator](https://openseo.so/keyword-generator) returned U
 | blank invoice pdf | 480 | 34 | `/blank-invoice-pdf.html` |
 
 QuickBillFree's last 28 days of Search Console data helped validate the page assignments. The homepage owns online invoice creation and mentions how to add a logo. The template directory helps visitors choose a format, while the individual pages provide the specific download or editor. Word and Google Docs use the same DOCX, so both are covered on one page. The receipt maker explains how to record a payment and export a PDF. The changes update six existing pages, their relevant metadata, and the template links. No new landing pages were created.
+
+## December 10: focused homepage and VAT improvements
+
+Used the explicitly requested `seo:seo` skill and its audit/on-page workflows. The SEO Optimizer `check_seo_page` tool returned an internal error on the initial homepage check and one retry. No plugin score or before/after score is available. Continued by reviewing the source and connected Search Console page/query reports for November 10–December 7. Private report exports were not added to the site.
+
+Implemented:
+
+- Homepage: removed unsupported no-tracking, complete-isolation, universal payment-term and late-charge claims. Explained local drafts and optional footer removal consistently with the implemented product, and added contextual privacy/storage links. Added accessible names to fourteen static editor fields and promoted the FAQ section title to H2. Homepage title and description were kept stable.
+- VAT calculator: clarified its add/remove workflow and editor handoff. New title is 47 characters, meta description 143. Added visible labels for amount, currency and rate, a named calculation-mode group, a worked-examples table, descriptive template links and a dated primary source for UK VAT rates. Replaced the unsourced international rate table; percentage shortcuts no longer imply jurisdictional eligibility. Replaced four mismatched structured FAQ answers with five questions and answers also shown on the page. Clarified that opening the editor passes calculated values in the URL and that the site uses analytics and advertising. The calculator arithmetic was not changed.
+- Sitemap: refreshed the VAT page's last-modified date to December 10 for its substantive changes. The homepage already carried December 10.
+
+Validation: `scripts/check-seo.py` passes for 86 sitemap HTML pages, one RSS XML file, 81 parseable JSON-LD blocks, local targets, canonical/noindex checks and crawl paths from the homepage. A separate check confirmed all five VAT FAQ questions and answers are visible and the fourteen edited homepage fields have accessible names without duplicate attributes. Browser checks confirmed 100 net + 20% = 120 gross, 120 gross / 1.20 = 100 net, and 100 gross / 1.20 = 83.33 net with 16.67 VAT. The invoice handoff link carried the expected net/rate/currency, changing currency preserved the selected rate, and the VAT page fit a 390-pixel viewport without document overflow.
+
+Publication: local changes only. CLI push dry run failed because credentials are unavailable. The connected GitHub integration could read the repository, but denied creation of `codex/seo-vat-homepage-december` with HTTP 403 “Resource not accessible by integration.” No branch or PR was created and no remote changes were published.
+
+Source checked: https://www.gov.uk/vat-rates . The source supports the UK rate categories; it is not evidence of automatic invoice compliance or future rankings.

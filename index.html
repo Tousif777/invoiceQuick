@@ -468,8 +468,8 @@
         <!-- Sender (From) -->
         <div class="address-block">
           <span class="section-tag">Billed From (Your Details)</span>
-          <input type="text" id="fromName" class="field-name-input" placeholder="Your Business / Your Name" value="Acme Studio Co.">
-          <textarea id="fromDetails" class="field-textarea" placeholder="Address, City, Country&#10;Email, Phone&#10;Tax / VAT ID">123 Creative Street
+          <input type="text" id="fromName" aria-label="Your business name" class="field-name-input" placeholder="Your Business / Your Name" value="Acme Studio Co.">
+          <textarea id="fromDetails" aria-label="Your business address and contact details" class="field-textarea" placeholder="Address, City, Country&#10;Email, Phone&#10;Tax / VAT ID">123 Creative Street
 San Francisco, CA 94103
 contact@acmestudio.com</textarea>
         </div>
@@ -491,8 +491,8 @@ contact@acmestudio.com</textarea>
               </div>
             </div>
           </div>
-          <input type="text" id="toName" class="field-name-input" placeholder="Client Business / Client Name" value="Global Enterprises Inc.">
-          <textarea id="toDetails" class="field-textarea" placeholder="Client Address&#10;City, Country&#10;Client Contact Email">Attn: Accounting Dept
+          <input type="text" id="toName" aria-label="Client name" class="field-name-input" placeholder="Client Business / Client Name" value="Global Enterprises Inc.">
+          <textarea id="toDetails" aria-label="Client address and contact details" class="field-textarea" placeholder="Client Address&#10;City, Country&#10;Client Contact Email">Attn: Accounting Dept
 456 Market Plaza, Suite 200
 accounts@globalent.com</textarea>
         </div>
@@ -503,8 +503,8 @@ accounts@globalent.com</textarea>
             <span class="section-tag">Ship To (Delivery Details)</span>
             <button type="button" id="btnRemoveShipTo" class="btn-remove-mini print-hide" title="Remove Shipping Address">✕</button>
           </div>
-          <input type="text" id="shipToName" class="field-name-input" placeholder="Recipient / Delivery Contact" value="">
-          <textarea id="shipToDetails" class="field-textarea" placeholder="Delivery Address, City, Country&#10;Warehouse / Dock / Attention&#10;Contact Phone"></textarea>
+          <input type="text" id="shipToName" aria-label="Delivery recipient" class="field-name-input" placeholder="Recipient / Delivery Contact" value="">
+          <textarea id="shipToDetails" aria-label="Delivery address and contact details" class="field-textarea" placeholder="Delivery Address, City, Country&#10;Warehouse / Dock / Attention&#10;Contact Phone"></textarea>
         </div>
 
       </div>
@@ -604,7 +604,7 @@ Routing: 987654321</textarea>
             <div class="signature-canvas-container">
               <canvas id="signatureCanvas" width="300" height="75" class="signature-canvas"></canvas>
               <div class="signature-guide-line"></div>
-              <input type="text" id="signerNameInput" class="signer-name-input" placeholder="Signer Name / Title (optional)" value="Authorized Signatory">
+              <input type="text" id="signerNameInput" aria-label="Signer name or title" class="signer-name-input" placeholder="Signer Name / Title (optional)" value="Authorized Signatory">
             </div>
           </div>
           <button type="button" id="btnAddSignature" class="btn-add-section-toggle print-hide" style="display: none;">
@@ -625,7 +625,7 @@ Routing: 987654321</textarea>
                 <a id="paymentLink" target="_blank" rel="noopener noreferrer" hidden style="font-size:.8rem;font-weight:700;color:#3730a3;text-decoration:underline">Pay now</a>
               </div>
               <div class="qr-input-wrap print-hide">
-                <input type="text" id="qrLinkInput" class="table-input" placeholder="Paste Stripe/PayPal link or UPI/wallet address..." style="font-size: 0.85rem; border: 1px solid var(--border-input); border-radius: 4px; padding: 6px 10px;">
+                <input type="text" id="qrLinkInput" aria-label="Payment link or wallet address" class="table-input" placeholder="Paste Stripe/PayPal link or UPI/wallet address..." style="font-size: 0.85rem; border: 1px solid var(--border-input); border-radius: 4px; padding: 6px 10px;">
                 <span style="font-size:0.75rem;color:var(--text-muted);display:block;margin-top:4px">Payment links and QR codes appear on shared invoices and PDFs.</span>
                 <p id="qrFeedback" role="status" style="font-size:.75rem;color:#991b1b"></p>
               </div>
@@ -649,7 +649,7 @@ Routing: 987654321</textarea>
           <div class="total-line" id="taxLine">
             <div class="total-line-input-wrap">
               <span id="taxLabelDisplay">Tax</span>
-              <select id="taxLabelSelect" class="tax-label-select print-hide" title="Change Tax Label (VAT, GST, Sales Tax)">
+              <select id="taxLabelSelect" aria-label="Tax type" class="tax-label-select print-hide" title="Change Tax Label (VAT, GST, Sales Tax)">
                 <option value="Tax">Tax</option>
                 <option value="VAT">VAT</option>
                 <option value="GST">GST</option>
@@ -657,7 +657,7 @@ Routing: 987654321</textarea>
                 <option value="Sales Tax">Sales Tax</option>
               </select>
               <span>(%)</span>
-              <input type="number" id="taxRate" class="total-mini-input" value="8" min="0" max="100" step="0.5">
+              <input type="number" id="taxRate" aria-label="Tax rate percent" class="total-mini-input" value="8" min="0" max="100" step="0.5">
               <button type="button" id="btnRemoveTax" class="btn-remove-mini print-hide" title="Remove Tax">✕</button>
             </div>
             <span id="valTax" class="total-line-value">$288.80</span>
@@ -671,7 +671,7 @@ Routing: 987654321</textarea>
             <div class="total-line-input-wrap">
               <span>Discount</span>
               <button type="button" id="btnToggleDiscountType" class="btn-mini-toggle print-hide" title="Toggle Percent (%) vs Fixed ($)">%</button>
-              <input type="number" id="discountRate" class="total-mini-input" value="0" min="0" step="any">
+              <input type="number" id="discountRate" aria-label="Discount value" class="total-mini-input" value="0" min="0" step="any">
               <button type="button" id="btnRemoveDiscount" class="btn-remove-mini print-hide" title="Remove Discount">✕</button>
             </div>
             <span id="valDiscount" class="total-line-value">-$0.00</span>
@@ -684,7 +684,7 @@ Routing: 987654321</textarea>
           <div class="total-line" id="shippingLine" style="display: none;">
             <div class="total-line-input-wrap">
               <span>Shipping (<span id="currencySymbolShipping">$</span>)</span>
-              <input type="number" id="shippingAmount" class="total-mini-input amount-paid-input" value="0" min="0" step="any" placeholder="0.00">
+              <input type="number" id="shippingAmount" aria-label="Shipping amount" class="total-mini-input amount-paid-input" value="0" min="0" step="any" placeholder="0.00">
               <button type="button" id="btnRemoveShipping" class="btn-remove-mini print-hide" title="Remove Shipping">✕</button>
             </div>
             <span id="valShipping" class="total-line-value">$0.00</span>
@@ -697,7 +697,7 @@ Routing: 987654321</textarea>
           <div class="total-line" id="amountPaidLine" style="display: none;">
             <div class="total-line-input-wrap">
               <span>Amount Paid (<span id="currencySymbolPaid">$</span>)</span>
-              <input type="number" id="amountPaid" class="total-mini-input amount-paid-input" value="0" min="0" step="any" placeholder="0.00">
+              <input type="number" id="amountPaid" aria-label="Amount already paid" class="total-mini-input amount-paid-input" value="0" min="0" step="any" placeholder="0.00">
               <button type="button" id="btnRemoveAmountPaid" class="btn-remove-mini print-hide" title="Remove Amount Paid">✕</button>
             </div>
             <span id="valAmountPaid" class="total-line-value">$0.00</span>
@@ -785,11 +785,11 @@ Routing: 987654321</textarea>
         <div class="card-header-flex">
           <div class="card-icon-bubble icon-indigo">📋</div>
           <div class="card-header-text">
-            <span class="card-category-tag tag-indigo">Accounting Standard</span>
-            <h3 class="seo-card-title">Essential Information on a Legal Invoice</h3>
+            <span class="card-category-tag tag-indigo">Invoice checklist</span>
+            <h3 class="seo-card-title">What to include on an invoice</h3>
           </div>
         </div>
-        <p class="guide-lead-text">An invoice is a formal commercial instrument. In order for client accounting departments to process payment without delays, include these itemized elements:</p>
+        <p class="guide-lead-text">Help your client identify the work and arrange payment. Include these details, plus any fields required for your transaction:</p>
         <div class="guide-checklist">
           <div class="guide-check-item">
             <span class="check-dot">✓</span>
@@ -823,23 +823,23 @@ Routing: 987654321</textarea>
             <h3 class="seo-card-title">Understanding Invoice Payment Terms</h3>
           </div>
         </div>
-        <p class="guide-lead-text">Precise payment terms establish mutual clarity, protect your cash flow, and prevent awkward follow-ups:</p>
+        <p class="guide-lead-text">Use the payment terms you agreed with your client and show a clear due date:</p>
         <div class="terms-grid">
           <div class="term-pill">
             <div class="term-name">Due on Receipt</div>
-            <div class="term-desc">Immediate payment upon invoice delivery. Best for small one-off freelance deliverables.</div>
+            <div class="term-desc">Payment is due when the client receives the invoice, if that is what you agreed.</div>
           </div>
           <div class="term-pill highlight-term">
-            <div class="term-name">Net 15 <span class="term-badge">Recommended</span></div>
-            <div class="term-desc">Payment due within 15 calendar days. The modern standard for independent contractors.</div>
+            <div class="term-name">Net 15</div>
+            <div class="term-desc">Payment due 15 calendar days after the agreed starting date, often the invoice date.</div>
           </div>
           <div class="term-pill">
             <div class="term-name">Net 30</div>
-            <div class="term-desc">Standard corporate enterprise terms giving accounting 30 days to clear invoices.</div>
+            <div class="term-desc">Payment due 30 calendar days after the agreed starting date. Confirm the date with your client.</div>
           </div>
           <div class="term-pill">
             <div class="term-name">Late Payment Clause</div>
-            <div class="term-desc">Specify 1.5% monthly interest on past-due balances to discourage payment holds.</div>
+            <div class="term-desc">Include a late-payment charge only when it is permitted and consistent with your agreement.</div>
           </div>
         </div>
       </div>
@@ -850,30 +850,30 @@ Routing: 987654321</textarea>
           <div class="card-icon-bubble icon-amber">🚀</div>
           <div class="card-header-text">
             <span class="card-category-tag tag-amber">Best Practices</span>
-            <h3 class="seo-card-title">5 Proven Tips to Get Paid on Time</h3>
+            <h3 class="seo-card-title">5 checks before sending your invoice</h3>
           </div>
         </div>
-        <p class="guide-lead-text">Chasing overdue payments hurts business momentum. Adopt these 5 proven tactics to get paid faster:</p>
+        <p class="guide-lead-text">Clear details make an invoice easier to review. Before sending, check the following:</p>
         <div class="guide-steps-list">
           <div class="step-row">
             <span class="step-num">1</span>
-            <div class="step-body"><strong>Always Request an Upfront Deposit:</strong> For projects over $1,000, secure a 30% to 50% retainer before starting work.</div>
+            <div class="step-body"><strong>Record Agreed Deposits:</strong> Show confirmed payments received and the remaining balance due.</div>
           </div>
           <div class="step-row">
             <span class="step-num">2</span>
-            <div class="step-body"><strong>Invoice Same-Day:</strong> Issue bills immediately upon milestone completion while client appreciation is fresh.</div>
+            <div class="step-body"><strong>Use the Agreed Billing Date:</strong> Invoice at the project stage or date you and the client agreed.</div>
           </div>
           <div class="step-row">
             <span class="step-num">3</span>
-            <div class="step-body"><strong>Provide Multi-Channel Rails:</strong> Include direct bank ACH/wire details, routing codes, or a payment link.</div>
+            <div class="step-body"><strong>Check Payment Instructions:</strong> Include the payment method and reference your client should use.</div>
           </div>
           <div class="step-row">
             <span class="step-num">4</span>
-            <div class="step-body"><strong>Automate Polite Check-Ins:</strong> Send friendly payment reminders 3 days before and on the due date.</div>
+            <div class="step-body"><strong>Confirm the Billing Contact:</strong> Send the invoice to the right person and note any purchase-order reference.</div>
           </div>
           <div class="step-row">
             <span class="step-num">5</span>
-            <div class="step-body"><strong>Avoid Vague Line Descriptions:</strong> Clear item descriptions prevent client disputes and accounting hold-ups.</div>
+            <div class="step-body"><strong>Review Line Descriptions:</strong> Describe the work, quantity and rate so the client can check each charge.</div>
           </div>
         </div>
       </div>
@@ -884,31 +884,31 @@ Routing: 987654321</textarea>
           <div class="card-icon-bubble icon-emerald">🔒</div>
           <div class="card-header-text">
             <span class="card-category-tag tag-emerald">Privacy First</span>
-            <h3 class="seo-card-title">Why 100% Client-Side Invoicing Matters</h3>
+            <h3 class="seo-card-title">How browser-based invoicing works</h3>
           </div>
         </div>
-        <p class="guide-lead-text">Many generators store sensitive client data in remote cloud silos and lock PDF downloads behind monthly paywalls. QuickBillFree is built differently:</p>
+        <p class="guide-lead-text">QuickBillFree edits invoices and generates PDFs in your browser. Understand how drafts, exports and sharing work:</p>
         <div class="privacy-perks-box">
           <div class="privacy-perk-item">
             <div class="privacy-perk-header">
               <span class="privacy-icon">🛡️</span>
-              <strong>Complete Browser Isolation</strong>
+              <strong>Drafts stored in this browser</strong>
             </div>
-            <p>Your client list, logo, and hourly rates remain 100% inside your browser's private localStorage. No tracking, no centralized databases.</p>
+            <p>Drafts are saved in browser storage when available. This website uses analytics and advertising. Read the <a href="privacy.html">privacy policy</a> and <a href="blog/client-side-invoicing-privacy.html">storage and sharing guide</a> before entering sensitive details.</p>
           </div>
           <div class="privacy-perk-item">
             <div class="privacy-perk-header">
               <span class="privacy-icon">⚡</span>
-              <strong>Instant Pixel-Perfect PDF Export</strong>
+              <strong>PDF export and printing</strong>
             </div>
-            <p>Generates professional print-ready PDFs in seconds using standard local rendering with zero watermarks or ads.</p>
+            <p>Review your invoice, then download a PDF or print. Select Remove watermark to omit the optional QuickBillFree footer.</p>
           </div>
           <div class="privacy-perk-item">
             <div class="privacy-perk-header">
               <span class="privacy-icon">💎</span>
-              <strong>Zero Subscriptions Forever</strong>
+              <strong>Free invoice editor</strong>
             </div>
-            <p>Create, customize, and save unlimited documents without paying recurring monthly fees or mandatory email signups.</p>
+            <p>Create invoices without paying or opening an account. Keep exported copies: local drafts do not sync automatically across devices.</p>
           </div>
         </div>
       </div>
@@ -967,7 +967,7 @@ Routing: 987654321</textarea>
 
     <!-- FAQ Accordion -->
     <div class="faq-wrap" id="faq">
-      <h3 class="faq-title">Frequently Asked Questions</h3>
+      <h2 class="faq-title">Frequently Asked Questions</h2>
 
       <details class="faq-item">
         <summary class="faq-summary">
@@ -1178,7 +1178,7 @@ Routing: 987654321</textarea>
       <div style="margin-bottom: 16px;">
         <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;">Shareable Link URL</label>
         <div style="display: flex; gap: 8px;">
-          <input type="text" id="shareInvoiceUrlInput" readonly style="width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; background: #f8fafc; font-family: monospace; color: #1e293b;" onclick="this.select();">
+          <input type="text" id="shareInvoiceUrlInput" aria-label="Shareable invoice link" readonly style="width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; background: #f8fafc; font-family: monospace; color: #1e293b;" onclick="this.select();">
           <button type="button" id="btnCopyShareUrl" class="btn-primary" style="white-space: nowrap; padding: 0 16px; font-size: 0.85rem; border-radius: 8px;">
             📋 Copy
           </button>

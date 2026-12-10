@@ -23,8 +23,8 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free VAT Calculator — Add or Remove 20% VAT &amp; Ex-VAT Online</title>
-  <meta name="description" content="Calculate VAT in real time. Add 20% VAT or reverse calculate to remove VAT (ex-VAT) from a gross total. Free, instant breakdown with 1-click invoice export.">
+  <title>VAT Calculator — Add or Remove VAT, Net &amp; Gross</title>
+  <meta name="description" content="Add or remove VAT with a custom rate. See net, VAT and gross totals, check 20% worked examples, then open the invoice editor with your figures.">
   <meta name="keywords" content="vat calculator, ex vat calculator, exclude vat calculator, remove vat calculator, reverse vat calculator, calculate price excluding vat, calculate ex vat, 20 vat calculator, uk vat calculator 20 percent">
   <meta name="author" content="QuickBillFree.com">
   <link rel="canonical" href="https://quickbillfree.com/vat-calculator.html">
@@ -37,14 +37,14 @@
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://quickbillfree.com/vat-calculator.html">
-  <meta property="og:title" content="Free VAT Calculator — Add or Remove 20% VAT &amp; Ex-VAT Online">
-  <meta property="og:description" content="Add or remove VAT instantly. Real-time net, VAT, and gross breakdown with 1-click invoice export.">
+  <meta property="og:title" content="VAT Calculator — Add or Remove VAT, Net &amp; Gross">
+  <meta property="og:description" content="Add or remove VAT with a custom rate. See net, VAT and gross totals, check 20% worked examples, then open the invoice editor with your figures.">
   <meta property="og:image" content="https://quickbillfree.com/assets/og-image.png">
 
   <!-- Twitter Meta Tags -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Free VAT Calculator — Add or Remove 20% VAT &amp; Ex-VAT Online">
-  <meta name="twitter:description" content="Interactive VAT calculation tool: add VAT, reverse VAT, custom rates.">
+  <meta name="twitter:title" content="VAT Calculator — Add or Remove VAT, Net &amp; Gross">
+  <meta name="twitter:description" content="Add or remove VAT with a custom rate. See net, VAT and gross totals, check 20% worked examples, then open the invoice editor with your figures.">
 
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -282,61 +282,69 @@
 
   <!-- Schema.org JSON-LD (WebApplication + FAQPage) -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        "name": "Free VAT Calculator by QuickBillFree",
-        "url": "https://quickbillfree.com/vat-calculator.html",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Any",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "description": "Free online VAT calculator to add VAT or remove VAT (reverse calculate) with custom rates and 1-click invoice export."
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Free VAT Calculator by QuickBillFree",
+      "url": "https://quickbillfree.com/vat-calculator.html",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
       },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "How do you calculate VAT backwards (remove VAT from gross)?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "To remove VAT (calculate backwards from a gross amount that already includes VAT), divide the total amount by (1 + VAT rate / 100). For standard 20% UK VAT, divide the gross amount by 1.20 to get the net amount, then subtract the net from gross to find the VAT portion."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I calculate a price excluding VAT (ex-VAT)?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "To calculate a price excluding VAT from a gross amount that already includes 20% VAT, divide the gross total by 1.20. For instance, if an invoice total is £120 gross, dividing by 1.20 equals £100 ex-VAT (net), with £20 being the VAT portion."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do you add VAT to a net price?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "To add VAT to a net amount (VAT-exclusive), multiply the net price by the VAT rate (e.g., Net x 0.20 for 20% VAT) to find the tax amount. Add this tax amount to the net price to get the gross total."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I convert the calculated VAT into a downloadable PDF invoice?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes! Clicking 'Create Invoice with these Totals' on QuickBillFree immediately opens the full invoice generator with your calculated net, tax, and gross figures ready for instant PDF download."
-            }
+      "description": "Add or remove VAT at a chosen rate, view net and gross amounts, then open the invoice editor with the calculated figures."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I remove VAT from a VAT-inclusive price?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Divide the gross amount by 1 + rate / 100. At 20%, 120 divided by 1.20 is 100 net, with 20 VAT. Subtracting 20% of the gross amount would give the wrong result."
           }
-        ]
-      }
-    ]
-  }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I add VAT to a net price?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Multiply the net amount by rate / 100 to get VAT, then add it to the net amount. At 20%, 100 net plus 20 VAT gives 120 gross."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which VAT rate should I enter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enter the rate applicable to your transaction. The percentage buttons are calculation shortcuts, not a determination of tax liability. Changing currency does not select a tax rate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I create an invoice with these figures?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Create Invoice with these Totals opens the invoice editor with the calculated net amount, rate and currency. Add your business and client details, review the invoice and use Download PDF."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to the numbers I enter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The calculation runs in your browser. Opening the invoice editor passes the calculated net amount, rate and currency in the page URL. The website uses analytics and advertising services; see the privacy policy."
+          }
+        }
+      ]
+    }
+  ]
+}
   </script>
 </head>
 <body class="blog-page">
@@ -361,8 +369,8 @@
   <header class="blog-hero">
     <div class="container">
       <div class="blog-hero-badge">🧮 Interactive VAT Tool • Add, Remove & Reverse Calculate</div>
-      <h1 class="blog-hero-title">Free Online VAT Calculator</h1>
-      <p class="blog-hero-desc">Calculate Value Added Tax in real time. Add VAT to a net amount, or reverse-calculate to remove VAT from a gross price. One-click export into a printable PDF invoice.</p>
+      <h1 class="blog-hero-title">VAT Calculator: Add or Remove VAT</h1>
+      <p class="blog-hero-desc">Enter a net or VAT-inclusive amount and choose your rate. See the net, VAT and gross totals, then open the invoice editor to add your business details.</p>
     </div>
   </header>
 
@@ -383,15 +391,15 @@
         <!-- Controls Column -->
         <div>
           <!-- Mode Toggle: Add vs Remove -->
-          <label class="calc-label">Calculation Mode:</label>
-          <div class="calc-toggle-group">
+          <span class="calc-label" id="calculation-mode-label">Calculation mode:</span>
+          <div class="calc-toggle-group" role="group" aria-labelledby="calculation-mode-label">
             <button type="button" class="calc-toggle-btn active" id="btnModeAdd" onclick="setMode('add')">➕ Add VAT (Excl.)</button>
             <button type="button" class="calc-toggle-btn" id="btnModeRemove" onclick="setMode('remove')">➖ Remove VAT (Incl.)</button>
           </div>
 
           <!-- Currency & Amount Input -->
           <div class="calc-form-group">
-            <label class="calc-label" id="amountLabel">Net Amount (excluding VAT):</label>
+            <label class="calc-label" id="amountLabel" for="calcAmount">Net Amount (excluding VAT):</label>
             <div class="calc-input-wrap">
               <span class="calc-prefix" id="currencySymbol">£</span>
               <input type="number" id="calcAmount" class="calc-input" value="1000" min="0" step="any" oninput="calculateVat()">
@@ -400,7 +408,7 @@
 
           <!-- Currency Selector -->
           <div class="calc-form-group">
-            <label class="calc-label">Currency:</label>
+            <label class="calc-label" for="calcCurrency">Currency:</label>
             <select id="calcCurrency" class="calc-input" style="padding-left: 14px; font-size: 1rem;" onchange="updateCurrency()">
               <option value="£" data-code="GBP" selected>GBP (£) — United Kingdom</option>
               <option value="€" data-code="EUR">EUR (€) — Eurozone</option>
@@ -412,17 +420,17 @@
 
           <!-- VAT Rate & Preset Pills -->
           <div class="calc-form-group">
-            <label class="calc-label">VAT Rate (%):</label>
+            <label class="calc-label" for="calcRate">VAT Rate (%):</label>
             <div style="display: flex; gap: 10px; align-items: center;">
               <input type="number" id="calcRate" class="calc-input" style="padding-left: 14px; max-width: 130px;" value="20" min="0" max="100" step="0.1" oninput="calculateVat()">
               <span style="font-weight: 700; font-size: 1.2rem; color: #64748b;">%</span>
             </div>
             <div class="rate-pills">
-              <button type="button" class="rate-pill active" onclick="setRate(20)">20% (UK Standard)</button>
-              <button type="button" class="rate-pill" onclick="setRate(5)">5% (Reduced)</button>
-              <button type="button" class="rate-pill" onclick="setRate(19)">19% (Germany)</button>
-              <button type="button" class="rate-pill" onclick="setRate(21)">21% (NL/ES)</button>
-              <button type="button" class="rate-pill" onclick="setRate(10)">10% (AU GST)</button>
+              <button type="button" class="rate-pill active" onclick="setRate(20)">20%</button>
+              <button type="button" class="rate-pill" onclick="setRate(5)">5%</button>
+              <button type="button" class="rate-pill" onclick="setRate(19)">19%</button>
+              <button type="button" class="rate-pill" onclick="setRate(21)">21%</button>
+              <button type="button" class="rate-pill" onclick="setRate(10)">10%</button>
             </div>
           </div>
         </div>
@@ -470,7 +478,7 @@
     <!-- Educational & SEO Guide Section -->
     <section class="prose" style="background: #ffffff; padding: 36px; border-radius: var(--radius-lg); border: 1px solid var(--blog-border); margin-bottom: 48px;">
       <h2>How to Calculate VAT (Formulas & Explanations)</h2>
-      <p>Value Added Tax (VAT) is a consumption tax assessed on the value added to goods and services. Calculating VAT accurately ensures your invoices comply with HMRC and international tax authority rules.</p>
+      <p>Value Added Tax (VAT) is a consumption tax assessed on the value added to goods and services. This calculator checks the arithmetic for the rate you enter; it does not decide whether VAT applies or validate an invoice.</p>
 
       <h3>1. Adding VAT Formula (Net to Gross)</h3>
       <p>When you have a base price and need to add 20% VAT:</p>
@@ -490,52 +498,31 @@
       • To remove 20% VAT from £120 gross: £120 ÷ 1.20 = <strong>£100 ex-VAT</strong> (VAT portion = £20).<br>
       • To remove 20% VAT from £100 gross: £100 ÷ 1.20 = <strong>£83.33 ex-VAT</strong> (VAT portion = £16.67).</p>
 
-      <h2>Current European & International VAT / GST Rates (2026)</h2>
-      <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95rem;">
-        <thead>
-          <tr style="background: #f1f5f9; text-align: left;">
-            <th style="padding: 10px; border: 1px solid var(--blog-border);">Country</th>
-            <th style="padding: 10px; border: 1px solid var(--blog-border);">Tax Name</th>
-            <th style="padding: 10px; border: 1px solid var(--blog-border);">Standard Rate</th>
-            <th style="padding: 10px; border: 1px solid var(--blog-border);">Reduced Rate</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">United Kingdom (UK)</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">VAT</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);"><strong>20%</strong></td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">5% / 0%</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">Germany</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">MwSt</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);"><strong>19%</strong></td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">7%</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">France</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">TVA</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);"><strong>20%</strong></td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">10% / 5.5%</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">Australia</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">GST</td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);"><strong>10%</strong></td>
-            <td style="padding: 8px 10px; border: 1px solid var(--blog-border);">0%</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2>Frequently Asked Questions</h2>
-      <div style="margin-top: 20px;">
-        <h3 style="margin-bottom: 6px;">Can I generate a full tax invoice after calculating VAT?</h3>
-        <p>Yes. Simply click the purple <strong>"Create Invoice with these Totals"</strong> button above. QuickBillFree pre-loads your calculated tax figures directly into a professional PDF bill ready to download or print.</p>
-
-        <h3 style="margin-bottom: 6px;">Does this calculator store my data?</h3>
-        <p>No. QuickBillFree runs 100% in your local web browser. None of your calculations or business numbers are ever uploaded to cloud servers.</p>
-      </div>
+      <h2>Worked examples: adding and removing 20% VAT</h2>
+      <div style="overflow-x:auto"><table class="prose-table">
+        <caption>Illustrative calculations at a 20% rate, rounded to two decimal places</caption>
+        <thead><tr><th scope="col">Starting amount</th><th scope="col">Calculation</th><th scope="col">Net</th><th scope="col">VAT</th><th scope="col">Gross</th></tr></thead>
+        <tbody><tr><th scope="row">100 excluding VAT</th><td>Add 20%</td><td>100.00</td><td>20.00</td><td>120.00</td></tr>
+        <tr><th scope="row">120 including VAT</th><td>Divide by 1.20</td><td>100.00</td><td>20.00</td><td>120.00</td></tr>
+        <tr><th scope="row">100 including VAT</th><td>Divide by 1.20</td><td>83.33</td><td>16.67</td><td>100.00</td></tr></tbody>
+      </table></div>
+      <h2>Choose the rate that applies to your transaction</h2>
+      <p>For UK transactions, GOV.UK lists a standard rate of 20%, a reduced rate of 5% and a zero rate of 0%. Some supplies are exempt. Check the <a href="https://www.gov.uk/vat-rates">official UK VAT rates and categories</a> before choosing a rate. These categories are different tax treatments; a percentage calculation alone does not establish which applies.</p>
+      <p>Examples and source checked December 10, 2026. The currency selector changes the displayed currency and the invoice currency; it does not determine the applicable tax treatment.</p>
+      <h2>Continue with an invoice or template</h2>
+      <p>Use the calculator button to carry your figures into the editor, or read the <a href="uk-vat-invoice-generator.html">UK VAT invoice guide</a>. For a reusable file, try the <a href="excel-invoice-template.html">Excel invoice workbook</a>; for handwriting, use a <a href="blank-invoice-pdf.html">printable blank invoice PDF</a>.</p>
+      <h2>Frequently asked questions</h2>
+      <h3>How do I remove VAT from a VAT-inclusive price?</h3>
+      <p>Divide the gross amount by 1 + rate / 100. At 20%, 120 divided by 1.20 is 100 net, with 20 VAT. Subtracting 20% of the gross amount would give the wrong result.</p>
+      <h3>How do I add VAT to a net price?</h3>
+      <p>Multiply the net amount by rate / 100 to get VAT, then add it to the net amount. At 20%, 100 net plus 20 VAT gives 120 gross.</p>
+      <h3>Which VAT rate should I enter?</h3>
+      <p>Enter the rate applicable to your transaction. The percentage buttons are calculation shortcuts, not a determination of tax liability. Changing currency does not select a tax rate.</p>
+      <h3>Can I create an invoice with these figures?</h3>
+      <p>Yes. Create Invoice with these Totals opens the invoice editor with the calculated net amount, rate and currency. Add your business and client details, review the invoice and use Download PDF.</p>
+      <h3>What happens to the numbers I enter?</h3>
+      <p>The calculation runs in your browser. Opening the invoice editor passes the calculated net amount, rate and currency in the page URL. The website uses analytics and advertising services; see the privacy policy.</p>
+      <p>Read the <a href="privacy.html">privacy policy</a> for information about analytics, advertising and invoice data.</p>
     </section>
 
     <!-- Embed Widget Code Snippet Box (Automated Backlink Generator) -->
@@ -548,7 +535,7 @@
         Are you a financial blogger, accountant, or webmaster? You can freely embed this responsive VAT calculator on your site for your visitors.
       </p>
       <div style="position: relative;">
-        <textarea id="vatEmbedCode" readonly style="width: 100%; height: 85px; font-family: monospace; font-size: 0.82rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; color: #334155; resize: none;"><iframe src="https://quickbillfree.com/embed.html?tool=vat" width="100%" height="450" frameborder="0" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
+        <textarea aria-label="VAT calculator embed code" id="vatEmbedCode" readonly style="width: 100%; height: 85px; font-family: monospace; font-size: 0.82rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; color: #334155; resize: none;"><iframe src="https://quickbillfree.com/embed.html?tool=vat" title="VAT calculator" width="100%" height="450" frameborder="0" style="border:1px solid #e2e8f0;border-radius:12px;"></iframe>
 <p style="font-size:12px;text-align:center;"><small>Free VAT Calculator by <a href="https://quickbillfree.com/" target="_blank" rel="noopener">QuickBillFree</a></small></p></textarea>
         <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('vatEmbedCode').value); this.textContent='✓ Copied!'; setTimeout(()=>this.textContent='📋 Copy Code', 2000)" style="position: absolute; right: 10px; bottom: 12px; background: #4f46e5; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">📋 Copy Code</button>
       </div>
