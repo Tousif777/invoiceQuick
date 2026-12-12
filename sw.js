@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quickbillfree-v43';
+const CACHE_NAME = 'quickbillfree-v44';
 const STATIC_ASSETS = [
   './',
   'index.html',

@@ -138,6 +138,21 @@
     previewBrand();
   }
 
+  // html2pdf is ~884 KB; load it on first PDF download instead of on page load.
+  let html2pdfPromise = null;
+  function loadHtml2pdf() {
+    if (!html2pdfPromise) {
+      html2pdfPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'js/html2pdf.bundle.min.js';
+        s.onload = resolve;
+        s.onerror = () => { html2pdfPromise = null; reject(new Error('html2pdf load failed')); };
+        document.head.appendChild(s);
+      });
+    }
+    return html2pdfPromise;
+  }
+
   async function downloadPdf(invoice, button) {
     const template = $('pdfSampleTemplate');
     if (!template.hidden) return;
@@ -154,7 +169,8 @@
       <p>${escape(invoice.status)}</p>
     `;
     try {
-      await html2pdf().from(template).set({ filename: invoice.number + '.pdf', margin: 10 }).save();
+      if (!window.html2pdf) await loadHtml2pdf();
+      await window.html2pdf().from(template).set({ filename: invoice.number + '.pdf', margin: 10 }).save();
       announce(invoice.number + ' PDF downloaded.');
     } catch {
       announce('Could not download the PDF. Try again.');

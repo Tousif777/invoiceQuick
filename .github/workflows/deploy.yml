@@ -16,7 +16,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # update-sitemap.js needs full history for lastmod dates
+
+      - name: SEO, links and structured data
+        run: python3 scripts/check-seo.py
+
+      - name: JavaScript syntax
+        run: for f in js/*.js sw.js; do node --check "$f"; done
+
+      - name: No ad script without ad slots
+        run: '! grep -rq "adsbygoogle" --include="*.html" .'
+
+      - name: Sitemap lastmod is current
+        run: node scripts/update-sitemap.js && git diff --exit-code sitemap.xml
+
   build:
+    needs: validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
