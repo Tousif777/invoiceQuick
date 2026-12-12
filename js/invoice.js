@@ -944,7 +944,7 @@
       if (calcNet && !isNaN(calcNet) && calcNet > 0) {
         state = Object.assign({}, DEFAULT_STATE, {
           invoiceId: 'inv_' + Date.now(),
-          invoiceNumber: (presetData.docType === 'PROFORMA INVOICE' ? 'PF-' : 'INV-') + Math.floor(1000 + Math.random() * 9000),
+          invoiceNumber: 'INV-' + Math.floor(1000 + Math.random() * 9000),
           issueDate: new Date().toISOString().split('T')[0],
           dueDate: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
           items: [
@@ -1175,6 +1175,7 @@
   }
 
   function loadInvoiceById(id) {
+    if (historySyncTimer) flushHistorySync();
     const invoices = getSavedInvoices();
     const target = invoices.find(i => i.id === id);
     if (target && target.data) {
@@ -1187,6 +1188,7 @@
   }
 
   function duplicateInvoiceById(id) {
+    if (historySyncTimer) flushHistorySync();
     const invoices = getSavedInvoices();
     const target = invoices.find(i => i.id === id);
     if (target && target.data) {
@@ -2004,6 +2006,7 @@ ${sender}`;
 
   function fillSampleData() {
     trackEvent('sample_invoice_loaded');
+    if (historySyncTimer) flushHistorySync();
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     state.invoiceId = 'inv_' + Date.now();
     populateInputs();
@@ -2021,6 +2024,7 @@ ${sender}`;
   }
 
   function executeClearInvoice() {
+    if (historySyncTimer) flushHistorySync();
     state = {
       currency: state.currency || 'USD',
       invoiceNumber: 'INV-' + (Math.floor(Math.random() * 8999) + 1001),
@@ -3281,7 +3285,8 @@ ${sender}`;
         if (!/(\/index\.html)?\/?$/.test(path)) return;
         const root = path.replace(/index\.html$/, '').replace(/\/(?:es|fr|de|pt|it)\/$/, '/');
         const target = selected === 'en' ? root : root + selected + '/';
-        if (target !== path) window.location.href = target;
+        // Keep query + share hash so a shared invoice link survives the language switch.
+        if (target !== path) window.location.href = target + window.location.search + window.location.hash;
       });
     }
   }
