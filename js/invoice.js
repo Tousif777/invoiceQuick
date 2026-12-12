@@ -862,7 +862,11 @@
 
   function getShareInvoiceUrl() {
     const encoded = serializeInvoiceForShare();
-    const base = window.location.origin + window.location.pathname.replace(/\/+$/, '') + '/';
+    // Keep a locale directory (/de/) but never a file path: /index.html/ and
+    // /receipt-maker.html/ are 404s on GitHub Pages. The invoice travels in the hash.
+    let sharePath = window.location.pathname.replace(/index\.html$/, '');
+    if (!sharePath.endsWith('/')) sharePath = '/';
+    const base = window.location.origin + sharePath;
     return base + '#inv=' + encoded;
   }
 
