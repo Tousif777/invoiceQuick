@@ -133,3 +133,121 @@ Validation: `scripts/check-seo.py` passes for 86 sitemap HTML pages, one RSS XML
 Publication: local changes only. CLI push dry run failed because credentials are unavailable. The connected GitHub integration could read the repository, but denied creation of `codex/seo-vat-homepage-december` with HTTP 403 “Resource not accessible by integration.” No branch or PR was created and no remote changes were published.
 
 Source checked: https://www.gov.uk/vat-rates . The source supports the UK rate categories; it is not evidence of automatic invoice compliance or future rankings.
+
+## December 10 keyword research: prioritized existing-page map
+
+Audience: English-speaking freelancers, contractors and small businesses; worldwide English intent, without a country-specific keyword-volume database. Research used connected Search Console query/page reports for November 10–December 7, 2026, and current search-result examples. Search Console impressions are appearances of this site, not market-wide monthly search volume. No keyword difficulty scores or traffic forecasts were measured. Priorities are editorial judgments based on product fit, existing visibility and readiness; they do not mean low competition.
+
+### Seed topics
+
+PDF invoice creation; receipts for actual payments; printable blank invoices; freelance hourly/project billing; pro forma offers; invoice/bill/receipt definitions. Secondary seeds: Excel/Google Docs templates, agreed deposits and payment terms.
+
+O = observed in the selected Search Console reports. S = suggested expansion requiring further validation; not a measured query opportunity. Each cluster has one existing target URL. Similar wording belongs on that page rather than additional near-duplicate landing pages.
+
+### High priority: PDF invoice creation
+
+Intent: transactional/tool use. Target: `/`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| free online pdf invoice generator | Long tail / O | Existing visibility and an exact match to the editor's output |
+| create online invoice | Long tail / O | Clear immediate document-creation intent |
+| pdf invoice generator | Head / O | Same editor and output; group with the PDF phrase |
+| invoice generator no signup | Long tail / S | Fits the no-account workflow; a modifier rather than a reason to create another page |
+| how do I create an invoice online without an account | Question / S | Explain the editor steps in the existing how-to/FAQ |
+
+Primary target: free online PDF invoice generator. Keep broad free-invoice wording as supporting language; do not claim the broader term will rank quickly. The homepage overlaps existing no-signup/no-watermark pages; do not assign the same primary keyword to each.
+
+### High priority: receipt creation
+
+Intent: transactional/tool use. Target: `/receipt-maker.html`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| free receipt maker | Head / O | Existing impressions and direct product fit |
+| receipt maker free | Head / O | Same intent; use natural wording, not repetitive exact-match text |
+| create a receipt | Long tail / O | Action-oriented search |
+| online receipt maker | Long tail / O | Matches the browser-based workflow |
+| receipt PDF without signup | Long tail / S | Precise format and access expectation |
+| how do I make a receipt for a payment received | Question / S | Supports legitimate payment-recording guidance |
+
+Primary target: free receipt maker. The page must distinguish recording confirmed payments from collecting or verifying them. Do not target exact-store receipt replicas, fake receipts or thermal-print formats the product does not provide.
+
+### High priority: printable blank invoice
+
+Intent: transactional/download. Target: `/blank-invoice-pdf.html`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| blank invoice pdf | Long tail / O | A direct match to the live downloadable files |
+| blank invoice template pdf | Long tail / O | Same printable-file task |
+| free printable invoice templates | Long tail / O | Existing visibility and downloadable output |
+| blank invoice PDF A4 | Long tail / S | Supported paper size; useful precision |
+| blank invoice PDF US Letter | Long tail / S | Supported paper size; useful precision |
+| can I print a blank invoice and fill it in by hand | Question / S | The exact use case for the static PDFs |
+
+Primary target: blank invoice PDF. Keep PDF-download intent separate from an online invoice editor. Do not describe these files as interactive fillable PDFs.
+
+### Medium priority: freelance invoice editor
+
+Intent: transactional/tool use. Target: `/freelance-invoice-generator.html`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| freelance invoice generator | Long tail / O | Direct audience and product match, with existing but weaker visibility |
+| freelance invoice maker | Long tail / O | Same task, alternate wording |
+| hourly freelance invoice generator | Long tail / S | Product-specific hours/rate workflow |
+| freelance invoice with deposit | Long tail / S | Supported amount-paid/balance workflow |
+| invoice for hourly and fixed-price work | Long tail / S | Distinctive, useful example the editor supports |
+
+Primary target: freelance invoice generator. Keep informational `how to make an invoice for freelance work` on `/blog/how-to-create-freelance-invoice.html`, linking to this editor page. File-template searches are mixed with Word/Excel/Google Docs/PDF results, so offer real downloads or link clearly to the appropriate format pages rather than treating every template query as an editor query.
+
+### Medium priority: pro forma document creation
+
+Intent: transactional/tool use. Target: `/proforma-invoice-generator.html`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| proforma invoice generator | Long tail / O | Direct intended product-page topic; limited exact-query evidence |
+| free invoice proforma generator | Long tail / O | Observed variant, but use natural English in page copy |
+| free proforma invoice PDF | Long tail / S | Clear expected output |
+| pro forma invoice maker | Long tail / S | Common spelling variation, same page |
+| what's the best free proforma invoice generator for exporters? | Question / O | Repeated appearances in this sample; not proof of durable page-one rankings |
+
+Primary target: proforma invoice generator. Readiness check before promotion: the current page's main CTA opens the default editor rather than an explicit pro forma preset. Verify the exported document heading and workflow. Remove unsupported customs-compliance claims before strengthening export-related targeting. `Customs invoice generator` appearing against this URL is a possible intent mismatch, not a keyword to adopt automatically.
+
+### Medium priority: invoice/bill/receipt definitions
+
+Intent: informational. Target: `/blog/invoice-vs-bill-vs-receipt.html`.
+
+| Keyword | Type / evidence | Reason |
+| --- | --- | --- |
+| invoice vs bill vs receipt | Long tail / O | Exact guide topic |
+| bill vs receipt | Head / O | Existing visibility closer to the first results than many broad tool terms |
+| bill vs invoice vs receipt | Long tail / O | Same three-document comparison |
+| bill vs invoice | Head / O | Related definition within the guide |
+| can a receipt show a partial payment | Question / S | A useful distinction already explained in the revised guide |
+
+Primary target: invoice vs bill vs receipt. Give a direct answer and a clear path to the appropriate tool; informational traffic is not automatically invoice-generation demand. Keep `billing statement vs invoice` and Net 30 definitions on their existing separate guides because they answer different questions.
+
+### Later candidates and exclusions
+
+- `/google-docs-invoice-template.html`: invoice template Google Docs, Google Docs invoice template, free Google Docs invoice template. Existing evidence is weaker; keep import instructions accurate because the download is a DOCX rather than a native Google template link.
+- `/excel-invoice-template.html`: Excel invoice template, invoice template with deposit Excel, invoice workbook with amount paid and balance due. These are product-fit suggestions; no demand claim is made for the deposit variants.
+- `/blog/net-30-payment-terms-meaning.html`: invoice terms Net 30, invoice Net 30 days, Net 30 meaning. Observed informational phrases; do not duplicate this guide under a new URL.
+- Exclude malformed phrases such as `100?ree invoice maker`, historical rate queries such as `freelance graphic design rates 2018`, arbitrary arithmetic and other brands' navigational searches from the immediate campaign.
+
+### Result examples used to check intent
+
+These are examples from current research, not a measured Google top-ten census or proof of competitor traffic:
+
+- https://easyinvoicepdf.com/en/about — online editor/PDF/no-account workflow.
+- https://www.ashdocs.com/tools/receipt-maker — payment receipt editor/PDF workflow.
+- https://www.toolmellow.com/proforma-invoice-generator/ — pro forma document creation.
+- https://www.freshbooks.com/invoice-templates/freelancers — file-template intent across formats.
+- https://www.smartsheet.com/content/simple-invoice-template — downloadable freelance and contractor templates.
+- https://stripe.com/resources/more/how-to-make-a-billing-statement-a-guide-for-businesses — informational comparison intent.
+
+### Execution order
+
+Start with the PDF-generator and receipt-maker clusters, then printable downloads. Use the freelance tutorial to introduce the existing freelance editor. Check the pro forma flow before promoting that cluster. Measure query/page appearances, clicks and users triggering the actual `download_invoice_pdf` event; keep template-link clicks separate. Priorities can be revised after a comparable reporting period, without promising ranking or traffic gains.

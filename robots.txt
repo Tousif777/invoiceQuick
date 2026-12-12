@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /marketing/
+Disallow: /packages/
+Disallow: /chrome-extension/
 
 # AI Search Engines & Answer Engines (Perplexity, ChatGPT, Claude, Google AI)
 User-agent: GPTBot

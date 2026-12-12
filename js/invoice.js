@@ -7,6 +7,34 @@
   const HISTORY_KEY = 'iq_saved_invoices_v1';
   const CLIENTS_KEY = 'iq_saved_clients_v1';
 
+  // html2pdf.bundle.min.js is ~884 KB; load it on first PDF download instead of blocking page load.
+  const HTML2PDF_SRC = (document.currentScript && document.currentScript.src)
+    ? document.currentScript.src.replace(/invoice\.js(\?.*)?$/, 'html2pdf.bundle.min.js')
+    : 'js/html2pdf.bundle.min.js';
+  let html2pdfPromise = null;
+  function loadHtml2pdf() {
+    if (!html2pdfPromise) {
+      html2pdfPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = HTML2PDF_SRC;
+        s.onload = resolve;
+        s.onerror = () => { html2pdfPromise = null; reject(new Error('html2pdf load failed')); };
+        document.head.appendChild(s);
+      });
+    }
+    return html2pdfPromise;
+  }
+
+  let historySyncTimer = null;
+  function flushHistorySync() {
+    clearTimeout(historySyncTimer);
+    historySyncTimer = null;
+    syncToHistory();
+  }
+  window.addEventListener('pagehide', () => {
+    if (historySyncTimer) flushHistorySync();
+  });
+
   const CURRENCIES = {
     USD: { symbol: '$', code: 'USD' },
     EUR: { symbol: '€', code: 'EUR' },
@@ -394,7 +422,9 @@
   function saveToStorage() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      syncToHistory();
+      // syncToHistory deep-clones up to 50 invoices; coalesce per-keystroke calls (draft save stays instant).
+      clearTimeout(historySyncTimer);
+      historySyncTimer = setTimeout(syncToHistory, 350);
       showSaveIndicator();
     } catch (e) {
       console.warn('Storage save error:', e);
@@ -680,10 +710,26 @@
   // A receipt starts empty; the user records a real payment before marking it paid.
   PRESETS.receipt = {
     ...PRESETS.blank,
-    docType: 'RECEIPT / BILL',
+    docType: 'RECEIPT',
     notes: '',
     terms: '',
-    showTax: false
+    showTax: false,
+    showAmountPaid: true,
+    amountPaid: 0
+  };
+
+  // An offer starts empty and is not represented as a paid or tax invoice.
+  PRESETS.proforma = {
+    ...PRESETS.blank,
+    docType: 'PROFORMA INVOICE',
+    notes: 'PROFORMA INVOICE - proposed goods or services and prices. This is not a VAT invoice.',
+    terms: '',
+    showTax: false,
+    stamp: 'none',
+    amountPaid: 0,
+    showAmountPaid: false,
+    showSignature: false,
+    signerName: ''
   };
 
   PRESETS['uk'] = PRESETS['uk-vat'];
@@ -853,9 +899,9 @@
         const presetData = PRESETS[presetParam.toLowerCase()];
         state = Object.assign({}, DEFAULT_STATE, presetData, {
           invoiceId: 'inv_' + Date.now(),
-          invoiceNumber: 'INV-' + Math.floor(1000 + Math.random() * 9000),
+          invoiceNumber: (presetData.docType === 'PROFORMA INVOICE' ? 'PF-' : 'INV-') + Math.floor(1000 + Math.random() * 9000),
           issueDate: new Date().toISOString().split('T')[0],
-          dueDate: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0]
+          dueDate: presetData.docType === 'PROFORMA INVOICE' ? '' : new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0]
         });
 
         if (calcNet && !isNaN(calcNet) && calcNet > 0) {
@@ -898,7 +944,7 @@
       if (calcNet && !isNaN(calcNet) && calcNet > 0) {
         state = Object.assign({}, DEFAULT_STATE, {
           invoiceId: 'inv_' + Date.now(),
-          invoiceNumber: 'INV-' + Math.floor(1000 + Math.random() * 9000),
+          invoiceNumber: (presetData.docType === 'PROFORMA INVOICE' ? 'PF-' : 'INV-') + Math.floor(1000 + Math.random() * 9000),
           issueDate: new Date().toISOString().split('T')[0],
           dueDate: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
           items: [
@@ -1031,6 +1077,8 @@
   function renderHistoryDrawer() {
     const container = document.getElementById('historyListContainer');
     if (!container) return;
+    // Drawer reads localStorage directly, so apply any pending debounced sync first.
+    if (historySyncTimer) flushHistorySync();
     const invoices = getSavedInvoices();
 
     // Tab Counts
@@ -2520,6 +2568,9 @@ ${sender}`;
       const btn = document.getElementById('btnDownloadPdf');
       if (!sheet || btn?.disabled) return;
       if (!window.html2pdf) {
+        try { await loadHtml2pdf(); } catch (e) { console.warn('html2pdf load error:', e); }
+      }
+      if (!window.html2pdf) {
         trackEvent('invoice_pdf_fallback', { reason: 'library_unavailable' });
         window.print();
         return;
@@ -3223,7 +3274,14 @@ ${sender}`;
         const selected = e.target.value;
         applyLanguage(selected);
         saveToStorage();
+        flushHistorySync();
         trackEvent('language_change', { lang: selected });
+        // Keep the URL in sync with the chosen language; niche pages have no locale variants and stay put.
+        const path = window.location.pathname;
+        if (!/(\/index\.html)?\/?$/.test(path)) return;
+        const root = path.replace(/index\.html$/, '').replace(/\/(?:es|fr|de|pt|it)\/$/, '/');
+        const target = selected === 'en' ? root : root + selected + '/';
+        if (target !== path) window.location.href = target;
       });
     }
   }

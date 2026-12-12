@@ -19,14 +19,11 @@
     gtag('config', 'G-WH81YDKPS6');
   </script>
 
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7599767103475954" crossorigin="anonymous"></script>
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Generatore di Fatture Gratuito in PDF — QuickBillFree</title>
   <meta name="description" content="Generatore di fatture gratuito online senza registrazione. Crea fatture professionali in PDF con IVA, QR Code e calcolo automatico.">
-  <meta name="keywords" content="generatore di fatture gratis, creare fattura online, modello fattura pdf, fattura regime forfettario, fattura senza registrazione">
   <link rel="canonical" href="https://quickbillfree.com/it/">
 
   <!-- Multi-Language SEO hreflang tags -->
@@ -60,7 +57,7 @@
   <!-- Fonts & Styles -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
 
   <script type="application/ld+json">
@@ -275,8 +272,8 @@ BIC/SWIFT: BCITITMMXXX</textarea>
     </div>
   </footer>
 
-  <script src="../js/html2pdf.bundle.min.js"></script>
-  <script src="../js/invoice.js?v=10"></script>
+  <!-- html2pdf is loaded on demand by invoice.js on first PDF download -->
+  <script defer src="../js/invoice.js?v=10"></script>
 
 </body>
 </html>
