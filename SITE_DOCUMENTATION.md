@@ -163,22 +163,9 @@ Four high-impression pages were custom-engineered to jump from Page 2/3 into Pag
 
 ---
 
-## 9. Backlinks & Global Authority Network (846+ Signals)
+## 9. Backlink Verification
 
-Complete live catalog available in [`backlinks-report.md`](backlinks-report.md):
-
-* **56 Live Telegra.ph Guest Articles (DA 86):** Full-length, keyword-targeted articles linking directly to QuickBillFree tools.
-* **20 Live Rentry.co Markdown Hubs (DA 72):** Curated trade and financial directories.
-* **2 Live Dpaste.org Public Resource Sheets (DA 70):** 365-day persistent rate formula sheets.
-* **50 Global Domain, DNS & Security Profiles (DA 40–100):** BuiltWith, W3C Validator, Mozilla Observatory, Netcraft, Sucuri, URLVoid, SimilarWeb, VirusTotal, Norton SafeWeb.
-* **80 Wayback Machine Snapshots (DA 96):** Permanent Internet Archive records covering every URL in `sitemap.xml`.
-* **3 Elite Authority Repositories:**
-  - GitHub Public Repo (DA 96): `github.com/Tousif777/invoiceQuick`
-  - npm Official Package (DR 92): `npmjs.com/package/quickbill-invoice`
-  - Medium Parasite Story (DA 95)
-* **560 Search Crawler Pings (Ping-O-Matic DA 78):** Dispatched across Google Blog Search, FeedBurner, Superfeedr, and Weblogs.com.
-* **Total Live Direct Assets:** **286**
-* **Total Authority Footprint:** **846+ signals**
+See the [backlink campaign records](backlink-work/README.md) for dated observations and audit instructions. The historical source report is stored privately outside the repository. The audit checks pages for HTML links to QuickBillFree. An observed link does not establish search indexing or ranking value.
 
 ---
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check listed pages for real HTML links; never equate requests with backlinks."""
+import argparse
 import concurrent.futures
 import datetime
 from html.parser import HTMLParser
@@ -55,7 +56,16 @@ def check(url):
     return result
 
 def main():
-    urls = list(dict.fromkeys(re.findall(r'\]\((https?://[^\s)]+)\)', (ROOT / 'backlinks-report.md').read_text())))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('report', type=Path, help='Path to the privately archived Markdown report')
+    args = parser.parse_args()
+    try:
+        report = args.report.expanduser().read_text(encoding='utf-8')
+    except (OSError, UnicodeError) as exc:
+        parser.error(f'could not read the backlink report: {exc}')
+    urls = list(dict.fromkeys(re.findall(r'\]\((https?://[^\s)]+)\)', report)))
+    if not urls:
+        parser.error('the backlink report contains no HTTP(S) Markdown links')
     OUTPUT.mkdir(exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         results = list(pool.map(check, urls))

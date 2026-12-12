@@ -27,7 +27,13 @@ A limited live-site accessibility check and additional route findings are saved 
 - Blocked, failed and non-HTML responses remain unverified. A missing backlink in fetched HTML is not proof that a rendered page could never contain one.
 - These observations do not establish search indexing, ranking value, independent editorial approval or domain authority.
 
-Recheck using `python3 scripts/audit-backlinks.py` from the repository root. It generates `backlink-work/audit.md` and `backlink-work/audit.json` with each URL, observed target links, `rel` attributes, response status and robots metadata. These reproducible reports are ignored by Git. This command only audits existing listed pages; it does not publish or submit anything.
+Recheck from the repository root using the path to the privately archived Markdown report:
+
+```sh
+python3 scripts/audit-backlinks.py /path/to/private/backlinks-report.md
+```
+
+The script generates `backlink-work/audit.md` and `backlink-work/audit.json` with each URL, observed target links, `rel` attributes, response status and robots metadata. Git ignores both reports. The command audits the listed pages without publishing or submitting anything.
 
 ## Other routes checked
 
