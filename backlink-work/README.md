@@ -106,3 +106,11 @@ The three proposed QuickBillFree destination pages returned HTTP 200 when checke
 | Chen Stone | Email sent to the published BillToPDF contact listed on the site linked from Chen’s DEV profile. | Gmail confirmed sent. |
 
 Placement decisions are pending.
+
+## December 22 follow-up
+
+- Launching Next returned HTTP 403 to the submission page on 15 Nov 2026, but the form loaded and accepted a submission on 22 Dec 2026. Reference **209252**; the confirmation page states “In Queue (Estimated Wait: 4 Months)”. No fast-track payment or account was made. Publication, link type and indexing are not yet verifiable.
+- Updated [Awesome Invoicing pull request #38](https://github.com/causa-prima-ai/awesome-invoicing/pull/38) (opened 30 Nov 2026) with the missing comparison-matrix row. The PR remains open for maintainer review.
+- Pitchwall advertises a free launch plan with a dofollow link but redirects to an account login before the form, so no submission was made.
+- Rechecked the four pending directory domains (Lorik Roo, Totally Free Tools, LaunchPedia, FreeNoSignup) by fetching their homepages: none contained QuickBillFree text. This is a limited check and does not establish rejection or absence elsewhere.
+- The Launching Next submission used the public business contact already recorded in [listing-copy.json](listing-copy.json), selected “A side project” and “$0” marketing budget as the closest available answers, and left the newsletter opt-in unchecked.
