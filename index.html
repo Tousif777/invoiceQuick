@@ -59,14 +59,14 @@
   <meta name="twitter:title" content="Free Online PDF Invoice Generator — No Signup">
   <meta name="twitter:description" content="Create an invoice online with this free PDF invoice generator. Add your logo, items, tax and deposits, then download without signing up.">
 
-  <!-- Google Font: Inter -->
+  <!-- Google Fonts: Inter for the invoice sheet, Bricolage/Instrument for the page chrome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homepage.css?v=5">
+  <link rel="stylesheet" href="homepage.css?v=8">
 
   <!-- Schema.org JSON-LD Structured Data: WebApplication & FAQPage -->
   <script type="application/ld+json">
@@ -227,11 +227,11 @@
       <!-- Right Actions Group -->
       <div class="header-nav-actions" role="group" aria-label="Invoice actions">
         <button type="button" id="btnInstallApp" class="btn-ghost btn-install-app" style="display: none;" title="Install QuickBillFree as Desktop/Mobile App">
-          📲 App
+          App
         </button>
 
         <button type="button" id="btnHistoryToggle" class="btn-ghost btn-with-badge" title="Saved Invoices History">
-          📂 Invoices <span id="historyBadgeCount" class="badge-count">1</span>
+          Invoices <span id="historyBadgeCount" class="badge-count">1</span>
         </button>
 
         <button id="btnSampleInvoice" class="btn-ghost" title="Load sample invoice">
@@ -243,21 +243,21 @@
         </button>
 
         <button id="btnShareInvoice" class="btn-secondary" title="Share invoice as web link to client">
-          🔗 Share
+          Share
         </button>
 
         <button id="btnEmailInvoice" class="btn-secondary" title="Compose email with invoice details to client">
-          ✉️ Email
+          Email
         </button>
 
         <button id="btnPrintInvoice" class="btn-secondary" title="Print using browser print dialog">
-          🖨️ Print
+          Print
         </button>
 
       </div>
 
       <button id="btnDownloadPdf" class="btn-primary" title="Download pixel-perfect PDF directly">
-        📥 Download PDF
+        Download PDF
       </button>
 
       <!-- Invoice formatting controls -->
@@ -358,6 +358,7 @@
   <section class="container home-intro print-hide" aria-labelledby="home-heading">
     <div class="home-hero">
       <div class="home-hero-copy">
+        <p class="home-kicker">Free forever · no signup · no card</p>
         <h1 id="home-heading">Free online <em>PDF invoice generator.</em></h1>
         <p>Create an invoice online, add your logo and itemized work, then download a PDF without an account. Totals update as you enter tax, discounts and deposits.</p>
         <a class="home-start" href="#invoice-editor">Create free invoice</a>
@@ -369,12 +370,14 @@
       </div>
       <figure class="home-preview">
         <div class="home-preview-paper">
-          <div class="home-preview-head"><strong>Studio North</strong><span>Sample invoice</span></div>
+          <span class="home-preview-stamp" aria-hidden="true">Paid</span>
+          <div class="home-preview-head"><strong>Studio North</strong><span>Invoice 0042</span></div>
           <dl class="home-preview-items">
             <div><dt>Brand design</dt><dd>$750.00</dd></div>
             <div><dt>Print assets</dt><dd>$500.00</dd></div>
           </dl>
           <div class="home-preview-total"><span>Total due</span><strong>$1,250.00</strong></div>
+          <div class="home-preview-note"><span>Due in 14 days</span></div>
         </div>
       </figure>
     </div>
@@ -1011,10 +1014,10 @@ Routing: 987654321</textarea>
       <h2 id="home-share-heading">Share QuickBillFree</h2>
       <p>Send the free invoice generator to a freelancer or small business.</p>
       <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-        <a href="https://twitter.com/intent/tweet?text=I%20just%20made%20a%20professional%20invoice%20in%20seconds%20with%20zero%20signup%20and%20no%20monthly%20fees.%20Free%20for%20freelancers.%0A%0A👉%20https%3A%2F%2Fquickbillfree.com%2F&via=QuickBillFree" target="_blank" rel="noopener" class="btn-social" style="background:#1da1f2;color:#ffffff;">𝕏 Twitter</a>
-        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social" style="background:#0077b5;color:#ffffff;">LinkedIn</a>
-        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social" style="background:#1877f2;color:#ffffff;">Facebook</a>
-        <button type="button" id="btnCopyToolLink" class="btn-social" style="background:#475569;color:#ffffff;">📋 Copy Link</button>
+        <a href="https://twitter.com/intent/tweet?text=I%20just%20made%20a%20professional%20invoice%20in%20seconds%20with%20zero%20signup%20and%20no%20monthly%20fees.%20Free%20for%20freelancers.%0A%0A👉%20https%3A%2F%2Fquickbillfree.com%2F&via=QuickBillFree" target="_blank" rel="noopener" class="btn-social">𝕏 Twitter</a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social">LinkedIn</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social">Facebook</a>
+        <button type="button" id="btnCopyToolLink" class="btn-social btn-social--solid">Copy Link</button>
       </div>
     </div>
   </section>

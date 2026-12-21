@@ -124,9 +124,9 @@
       amountPaid: 'Amount Paid',
       totalDue: 'Total Due:',
       balanceDue: 'Balance Due:',
-      btnDownload: '📥 Download PDF',
-      btnPrint: '🖨️ Print',
-      btnEmail: '✉️ Email',
+      btnDownload: 'Download PDF',
+      btnPrint: 'Print',
+      btnEmail: 'Email',
       btnClear: 'Clear'
     },
     es: {
