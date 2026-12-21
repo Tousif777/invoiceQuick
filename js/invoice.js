@@ -1838,7 +1838,7 @@ ${sender}`;
     if (sheetFooter) {
       sheetFooter.style.display = state.showPoweredBy !== false ? 'flex' : 'none';
       if (btnToggleBadge) {
-        btnToggleBadge.textContent = state.showPoweredBy !== false ? '✕ Remove watermark' : '➕ Show watermark';
+        btnToggleBadge.textContent = state.showPoweredBy !== false ? '✕ Hide footer' : '➕ Show footer';
       }
     }
   }
@@ -2985,7 +2985,7 @@ ${sender}`;
       });
     }
 
-    // Toggle Watermark / Footer Badge Listener
+    // Toggle optional footer badge listener
     const btnToggleBadge = document.getElementById('btnToggleBadge');
     if (btnToggleBadge) {
       btnToggleBadge.addEventListener('click', () => {
