@@ -26,6 +26,7 @@ function lastmodFor(loc) {
 
 const hubPages = [
   { loc: 'https://quickbillfree.com/best-free-invoice-generator.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: 'https://quickbillfree.com/freebillgenie-alternative.html', changefreq: 'monthly', priority: '0.7' },
   { loc: 'https://quickbillfree.com/changelog.html', changefreq: 'weekly', priority: '0.8' }
 ];
 

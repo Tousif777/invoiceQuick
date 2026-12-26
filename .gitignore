@@ -6,5 +6,6 @@
 # Local editor and Python cache files.
 .DS_Store
 /.claude/
+/.mcp.json
 __pycache__/
 *.py[cod]
