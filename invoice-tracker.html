@@ -243,7 +243,7 @@
     }
   </style>
 
-  <!-- Schema.org JSON-LD (WebApplication + FAQPage) -->
+  <!-- Schema.org JSON-LD (WebApplication) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -260,35 +260,6 @@
           "priceCurrency": "USD"
         },
         "description": "Free client-side invoice tracker to organize paid, unpaid, draft, and overdue invoices directly in your browser without signup."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Where are my tracked invoices stored?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "All invoices created in QuickBillFree are saved locally in your browser's localStorage under your device. Nothing is uploaded to an external server, and you can export or restore a JSON backup anytime."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I convert a saved quote or invoice into a payment receipt?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Click the Receipt action on any saved invoice in the tracker to clone its line items and client details into a Paid Receipt layout ready for PDF download."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I follow up on an overdue invoice?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Click the Remind button on any Sent or Overdue invoice to open the Payment Reminder Email Generator pre-filled with that invoice number, client, amount, and due date."
-            }
-          }
-        ]
       }
     ]
   }
