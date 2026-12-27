@@ -53,6 +53,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="blog.css">
+  <link rel="stylesheet" href="daybreak.css">
 
   <style>
     .calc-card {
@@ -229,7 +230,7 @@
       <div class="blog-nav-links">
         <a href="freelance-invoice-generator.html" class="btn-nav-ghost">⚡ Freelance Invoices</a>
         <a href="blog/" class="btn-nav-ghost">📖 Invoicing Blog</a>
-        <a href="./" class="btn-nav-primary">⚡ Generate Invoice</a>
+        <a href="editor.html" class="btn-nav-primary">⚡ Generate Invoice</a>
       </div>
     </div>
   </nav>
@@ -332,7 +333,7 @@
 
           <!-- Direct Funnel to Active Invoice Generation -->
           <div>
-            <a id="btnApplyRateToInvoice" href="./?preset=freelance&rate=105" class="btn-create-invoice">
+            <a id="btnApplyRateToInvoice" href="editor.html?preset=freelance&rate=105" class="btn-create-invoice">
               ⚡ Create Invoice with this Rate ($105/hr)
             </a>
             <div style="text-align: center; margin-top: 10px; font-size: 0.78rem; color: #64748b;">
@@ -382,7 +383,7 @@
     <div class="blog-cta-banner">
       <h2 class="blog-cta-title">Ready to Bill with Your New Rate?</h2>
       <p class="blog-cta-desc">100% free client-side billing. No subscription, no sign-up, instant PDF export.</p>
-      <a href="./?preset=freelance" class="btn-cta-white">⚡ Launch Free Freelance Invoice Generator</a>
+      <a href="editor.html?preset=freelance" class="btn-cta-white">⚡ Launch Free Freelance Invoice Generator</a>
     </div>
 
   </main>
@@ -438,7 +439,7 @@
       // 5. Update CTA link with exact rate
       const btnInvoice = document.getElementById('btnApplyRateToInvoice');
       if (btnInvoice) {
-        btnInvoice.href = `./?preset=freelance&rate=${hourlyRate}`;
+        btnInvoice.href = `editor.html?preset=freelance&rate=${hourlyRate}`;
         btnInvoice.textContent = `⚡ Create Invoice with this Rate ($${hourlyRate}/hr)`;
       }
     }

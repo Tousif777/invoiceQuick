@@ -1,0 +1,1911 @@
+/* ==========================================================================
+   QuickBillFree — editor.html chrome ("Daybreak" tool shell)
+   Quiet desk around the white paper object. One accent (emerald), one glass
+   material, hierarchy by opacity. The invoice sheet keeps its own design.
+   Implements EDITOR-DESIGN-SPEC.md §1–§6.
+   ========================================================================== */
+
+/* First rule: paint the light page immediately so there is no dark flash. */
+html, body { background: #f3f5f1; }
+html { overflow-x: clip; }
+
+/* --------------------------------------------------------------------------
+   1. Tokens — Daybreak values copied from the homepage, scoped to this page
+   -------------------------------------------------------------------------- */
+
+.invoice-editor {
+  /* colour */
+  --bg: #f3f5f1;
+  --panel: #ffffff;
+  --ink: #0c1210;
+  --ink-2: #3a443d;
+  --ink-3: #5c675f;
+  --hairline: rgba(12, 18, 16, 0.16);
+  --hairline-soft: rgba(12, 18, 16, 0.08);
+  --accent: #0b6b4b;
+  --accent-deep: #07513a;
+  --accent-glow: rgba(88, 199, 156, 0.28);
+  --danger: #b93a28;
+  --track: rgba(12, 18, 16, 0.05);
+  /* glass material (one material, reused: bar, sidebar, secondary buttons) */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(14px) saturate(1.08);
+
+  /* radii */
+  --r-ctl: 8px;
+  --r-seg: 10px;
+  --r-panel: 14px;
+  --r-sheet: 18px;
+  --r-pill: 999px;
+
+  /* shadows */
+  --sh-ctl: 0 1px 2px rgba(12, 18, 16, 0.10);
+  --sh-panel: inset 0 1px 0 #ffffff, 0 12px 32px -20px rgba(12, 18, 16, 0.40);
+  --sh-drawer: 0 25px 50px -12px rgba(12, 18, 16, 0.25);
+
+  /* easings */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* app bar height: 60px desktop, 56px ≤768 (see responsive section) */
+  --bar-h: 60px;
+
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: none;
+  min-height: 100dvh;
+}
+
+.invoice-editor ::selection { background: var(--accent); color: #ffffff; }
+
+/* One focus ring for every interactive element (never removed, only drawn). */
+.invoice-editor :is(a, button, input, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible,
+.invoice-editor .eswatch-custom:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Body scroll lock while the drawer / bottom sheet is open. The body element
+   itself carries .invoice-editor, so the selector must be compound, not a
+   descendant chain. */
+body.invoice-editor.e-locked { overflow: hidden; }
+
+/* --------------------------------------------------------------------------
+   2. Skip link + page grain (same 160px tile as the homepage)
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  transition: top 0.2s var(--ease-standard);
+}
+.invoice-editor .skip-link:focus { top: 12px; }
+
+.invoice-editor .home-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   3. App bar (.ebar) — sticky glass strip, stuck shadow on scroll
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .ebar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(243, 245, 241, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  border-bottom: 1px solid var(--hairline-soft);
+  transition: box-shadow 0.25s var(--ease-standard);
+}
+.invoice-editor .ebar.is-stuck { box-shadow: 0 8px 24px -18px rgba(12, 18, 16, 0.35); }
+
+.invoice-editor .ebar-inner {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  height: var(--bar-h);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 28px);
+}
+
+/* Col 1 — brand: logo tile + wordmark + version chip */
+.invoice-editor .ebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.invoice-editor .ebar-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.invoice-editor .ebar-chip {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--track);
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+}
+
+/* Col 2 — back link */
+.invoice-editor .ebar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-standard);
+}
+.invoice-editor .ebar-back:hover { color: var(--ink); }
+
+/* Col 3 — autosave cluster */
+.invoice-editor .ebar-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-left: 8px;
+  min-width: 0;
+}
+.invoice-editor .ebar-save { font-weight: 500; }
+
+/* Autosave pill (#saveIndicator restyle — beats the legacy .save-indicator) */
+.invoice-editor .save-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.6);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  /* style.css keeps this hidden until .visible — the editor shows it always */
+  opacity: 1;
+  transform: none;
+  transition: color 0.18s var(--ease-standard), border-color 0.18s var(--ease-standard);
+}
+/* Static "saved" dot for the no-JS / between-writes text node (JS injects a
+   .save-indicator-dot span instead — then this pseudo steps aside). */
+.invoice-editor .save-indicator::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #58c79c;
+}
+.invoice-editor .save-indicator:has(.save-indicator-dot)::before { content: none; }
+
+/* The dot span (written by js/invoice.js) mirrors the pseudo-dot and must not
+   pulse — no infinite loops on this page. */
+.invoice-editor .save-indicator .save-indicator-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #58c79c;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Pending write: 12px conic spinner — runs only while .is-saving is present */
+.invoice-editor .save-indicator.is-saving::before,
+.invoice-editor .save-indicator.is-saving .save-indicator-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0 25%, rgba(11, 107, 75, 0.15) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 0);
+}
+.invoice-editor .save-indicator.is-error { color: var(--danger); border-color: rgba(185, 58, 40, 0.4); }
+.invoice-editor .save-indicator.is-error::before,
+.invoice-editor .save-indicator.is-error .save-indicator-dot { background: var(--danger); }
+.invoice-editor .save-retry {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-left: 3px;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Col 3/4 — action clusters */
+.invoice-editor .ebar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.invoice-editor .ebar-group { display: flex; align-items: center; gap: 6px; }
+.invoice-editor .ebar-group + .ebar-group { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--hairline-soft); }
+
+/* Buttons — one base box, three variants (§3.7), all 180ms standard easing */
+.invoice-editor .ebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s var(--ease-standard), background 0.18s var(--ease-standard),
+              border-color 0.18s var(--ease-standard), box-shadow 0.18s var(--ease-standard),
+              transform 0.18s var(--ease-standard);
+}
+.invoice-editor .ebar-btn svg { flex: 0 0 auto; }
+
+/* Ghost */
+.invoice-editor .ebar-btn--ghost:hover { color: var(--ink); background: rgba(12, 18, 16, 0.06); }
+.invoice-editor .ebar-btn--ghost:active { transform: scale(0.98); }
+/* Ghost, Clear variant — danger is reserved for Clear-confirm + errors only */
+.invoice-editor .ebar-btn--danger:hover { color: var(--danger); background: rgba(185, 58, 40, 0.07); }
+
+/* Secondary (glass) */
+.invoice-editor .ebar-btn--secondary {
+  background: var(--glass);
+  border-color: var(--hairline-soft);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+.invoice-editor .ebar-btn--secondary:hover { background: #ffffff; border-color: var(--hairline); }
+.invoice-editor .ebar-btn--secondary:active { transform: scale(0.98); }
+
+/* Primary — the ink-gradient pill (house CTA; never green) */
+.invoice-editor .ebar-btn--primary {
+  position: relative;
+  overflow: hidden;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid #0c1210;
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px -14px rgba(12, 18, 16, 0.55);
+}
+.invoice-editor .ebar-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.24) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.invoice-editor .ebar-btn--primary:hover::after { transform: translateX(130%); }
+.invoice-editor .ebar-btn--primary:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 24px var(--accent-glow), 0 12px 24px -14px rgba(12, 18, 16, 0.5);
+}
+.invoice-editor .ebar-btn--primary:active { transform: scale(0.97); }
+
+/* Disabled stays in flow — the layout must not shift during PDF export */
+.invoice-editor .ebar-btn[disabled],
+.invoice-editor .ebar-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* "Invoices" mono count badge — accent-soft chip */
+.invoice-editor .badge-count {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  color: var(--accent);
+  background: rgba(11, 107, 75, 0.10);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+/* Mobile customise trigger — hidden while the sidebar is docked (≥1200px) */
+.invoice-editor .ebar-customise { display: none; }
+
+/* --------------------------------------------------------------------------
+   4. Legacy style.css counter-measures
+   style.css hides editor controls by bare id at its own breakpoints and
+   styles #btnDownloadPdf with id specificity. Re-assert the design here.
+   -------------------------------------------------------------------------- */
+
+@media screen and (max-width: 1520px) {
+  .invoice-editor #btnSampleInvoice,
+  .invoice-editor #btnClearInvoice { display: inline-flex; }
+}
+@media screen and (max-width: 1360px) {
+  .invoice-editor #btnEmailInvoice { display: inline-flex; }
+  .invoice-editor #stampSelector { display: block; }
+}
+.invoice-editor #btnDownloadPdf {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 13px;
+  margin-right: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px -14px rgba(12, 18, 16, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   5. .ebar--site — the same bar on index.html (no .invoice-editor scope, so
+   this block is self-contained and re-declares the tokens it needs)
+   -------------------------------------------------------------------------- */
+
+.ebar--site {
+  --ink: #0c1210;
+  --ink-2: #3a443d;
+  --ink-3: #5c675f;
+  --hairline: rgba(12, 18, 16, 0.16);
+  --hairline-soft: rgba(12, 18, 16, 0.08);
+  --accent: #0b6b4b;
+  --accent-glow: rgba(88, 199, 156, 0.28);
+  --track: rgba(12, 18, 16, 0.05);
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(14px) saturate(1.08);
+  --r-ctl: 8px;
+  --r-pill: 999px;
+  --bar-h: 60px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(243, 245, 241, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  border-bottom: 1px solid var(--hairline-soft);
+  transition: box-shadow 0.25s var(--ease-standard);
+}
+.ebar--site .ebar-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  height: var(--bar-h);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 28px);
+}
+.ebar--site .ebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #0c1210;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ebar--site .ebar-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(12, 18, 16, 0.16);
+}
+.ebar--site .ebar-nav { display: flex; align-items: center; gap: 22px; justify-content: center; }
+.ebar--site .ebar-nav a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition: color 0.18s var(--ease-standard);
+}
+.ebar--site .ebar-nav a:hover { color: var(--ink); }
+.ebar--site .ebar-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.ebar--site .ebar-btn--primary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid #0c1210;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px -14px rgba(12, 18, 16, 0.55);
+  transition: box-shadow 0.18s var(--ease-standard), transform 0.18s var(--ease-standard);
+}
+.ebar--site .ebar-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.24) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.ebar--site .ebar-btn--primary:hover::after { transform: translateX(130%); }
+.ebar--site .ebar-btn--primary:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 24px var(--accent-glow), 0 12px 24px -14px rgba(12, 18, 16, 0.5);
+}
+.ebar--site .ebar-btn--primary:active { transform: scale(0.97); }
+.ebar--site :is(a, button):focus-visible { outline: 2px solid #0b6b4b; outline-offset: 2px; }
+
+@media screen and (max-width: 880px) {
+  .ebar--site .ebar-nav { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Shell + canvas — 296px docked column beside the paper, dot field behind
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .eshell {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 20px clamp(16px, 3vw, 28px) 96px;
+}
+@media (min-width: 1440px) {
+  .invoice-editor .eshell { grid-template-columns: 312px minmax(0, 1fr); column-gap: 32px; }
+}
+
+.invoice-editor .ecanvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+  min-width: 0;
+}
+/* faint desk dot field */
+.invoice-editor .ecanvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(12, 18, 16, 0.10) 0.75px, transparent 0.75px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 0%, rgba(0, 0, 0, 0.5), transparent 66%);
+  mask-image: radial-gradient(120% 90% at 50% 0%, rgba(0, 0, 0, 0.5), transparent 66%);
+}
+
+.invoice-editor #invoice-editor { scroll-margin-top: calc(var(--bar-h) + 16px); }
+.invoice-editor .ecanvas > .invoice-sheet-wrapper {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  perspective: 1200px;
+  /* kill the legacy un-gated sheetFadeIn — entrance runs under html.js only */
+  animation: none;
+}
+.invoice-editor .home-editor-heading { display: none; }
+
+/* --------------------------------------------------------------------------
+   7. Sidebar panel (.eside) — glass column, collapsible mono-labelled groups
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .eside {
+  position: sticky;
+  top: calc(var(--bar-h) + 16px);
+  z-index: 40;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px 0 10px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-panel);
+  box-shadow: var(--sh-panel);
+}
+.invoice-editor .eside::-webkit-scrollbar { width: 8px; }
+.invoice-editor .eside::-webkit-scrollbar-thumb { background: rgba(12, 18, 16, 0.14); border-radius: 8px; }
+
+.invoice-editor .eside-handle,
+.invoice-editor .eside-scrim { display: none; }
+
+.invoice-editor .eside-title {
+  margin: 10px 16px 4px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Groups — divider between, button head, "01 —" mono index, spring chevron.
+   --gi is the cascade index for the M1b/M8 entrance stagger (CSS-only, so it
+   works even before JS runs). */
+.invoice-editor .egroup { border-bottom: 1px solid var(--hairline-soft); }
+.invoice-editor .egroup:nth-of-type(1) { --gi: 0; }
+.invoice-editor .egroup:nth-of-type(2) { --gi: 1; }
+.invoice-editor .egroup:nth-of-type(3) { --gi: 2; }
+.invoice-editor .egroup:nth-of-type(4) { --gi: 3; }
+.invoice-editor .egroup:nth-of-type(5) { --gi: 4; }
+.invoice-editor .egroup:nth-of-type(6) { --gi: 5; }
+.invoice-editor .egroup:nth-of-type(7) { --gi: 6; }
+.invoice-editor .egroup:nth-of-type(8) { --gi: 7; }
+.invoice-editor .egroup:nth-of-type(9) { --gi: 8; }
+.invoice-editor .egroup:nth-of-type(10) { --gi: 9; }
+.invoice-editor .egroup:last-of-type { border-bottom: 0; }
+.invoice-editor .egroup h3 { margin: 0; }
+.invoice-editor .egroup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: left;
+  transition: color 0.18s var(--ease-standard);
+}
+.invoice-editor .egroup-head:hover { color: var(--ink); }
+.invoice-editor .egroup-idx { color: var(--ink-3); opacity: 0.55; }
+.invoice-editor .egroup-idx::after { content: " —"; }
+.invoice-editor .egroup-chev {
+  margin-left: auto;
+  flex: 0 0 auto;
+  opacity: 0.6;
+  transition: transform 0.2s var(--ease-standard);
+}
+.invoice-editor .egroup-head[aria-expanded="true"] .egroup-chev { transform: rotate(180deg); }
+
+/* Collapse via grid-template-rows 1fr → 0fr. aria-expanded is the source of
+   truth so the rest state is correct with and without JS; .is-closed (set by
+   the inline script) mirrors it. */
+.invoice-editor .egroup-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.32s var(--ease-out-quint);
+}
+.invoice-editor .egroup-inner {
+  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 18px;
+  visibility: visible;
+  transition: visibility 0s;
+}
+.invoice-editor .egroup.is-closed .egroup-body,
+.invoice-editor .egroup:has(> h3 .egroup-head[aria-expanded="false"]) .egroup-body { grid-template-rows: 0fr; }
+.invoice-editor .egroup.is-closed .egroup-inner,
+.invoice-editor .egroup:has(> h3 .egroup-head[aria-expanded="false"]) .egroup-inner {
+  padding-bottom: 0;
+  visibility: hidden;
+  transition: visibility 0s linear 0.32s;
+}
+
+/* Hints — mono, ink-3 (type scale: autosave / hints) */
+.invoice-editor .ehint {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.invoice-editor .ehint--error { color: var(--danger); }
+
+/* Reset row */
+.invoice-editor .eside-foot {
+  display: grid;
+  gap: 6px;
+  margin: 4px 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline-soft);
+}
+.invoice-editor .elink-reset {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font: 500 12px/1 "Inter", sans-serif;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(11, 107, 75, 0.35);
+  transition: text-decoration-color 0.18s var(--ease-standard);
+}
+.invoice-editor .elink-reset:hover { text-decoration-color: currentColor; }
+
+/* --------------------------------------------------------------------------
+   8. Segmented control (.eseg) — track, ::before thumb driven by --i/--n
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .eseg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), 1fr);
+  gap: 0;
+  height: 38px;
+  padding: 3px;
+  background: var(--track);
+  border-radius: var(--r-seg);
+}
+.invoice-editor .eseg::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n, 4));
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(12, 18, 16, 0.12), 0 0 0 1px rgba(12, 18, 16, 0.06);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.26s var(--ease-out-quint);
+  pointer-events: none;
+}
+.invoice-editor .eseg button {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  font: 500 12.5px/1 "Inter", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+  transition: color 0.15s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .eseg button[aria-checked="true"],
+.invoice-editor .eseg button.is-on { color: var(--ink); font-weight: 600; }
+.invoice-editor .eseg button:active { transform: scale(0.97); }
+
+/* Mini segment (discount % | fixed) inside the totals rows */
+.invoice-editor .eseg--mini {
+  width: max-content;
+  height: 26px;
+  padding: 2px;
+  border-radius: 8px;
+}
+.invoice-editor .eseg--mini::before {
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--n, 2));
+  border-radius: 6px;
+}
+.invoice-editor .eseg--mini button { height: 22px; font-size: 11px; border-radius: 6px; }
+
+/* --------------------------------------------------------------------------
+   9. Colour swatches — presets + custom picker, active ring + check
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .eswatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.invoice-editor .color-swatch-btn {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--hairline);
+  transition: transform 0.18s var(--ease-spring);
+}
+.invoice-editor .color-swatch-btn:hover { transform: scale(1.06); }
+/* Neutralise style.css's legacy .active (indigo outline, purple glow, scale
+   balloon) — the ring below is the only active affordance. */
+.invoice-editor .color-swatch-btn.active,
+.invoice-editor .color-swatch-btn[aria-checked="true"] {
+  outline: 0;
+  transform: none;
+}
+.invoice-editor .color-swatch-btn.active:hover { transform: scale(1.06); }
+
+/* Active ring (::after) — springs in on selection (M6) */
+.invoice-editor .color-swatch-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 11px;
+  border: 1.5px solid var(--ink);
+  opacity: 0;
+  transform: scale(0.72);
+  transition: opacity 0.26s var(--ease-spring), transform 0.26s var(--ease-spring);
+}
+.invoice-editor .color-swatch-btn.active::after,
+.invoice-editor .color-swatch-btn[aria-checked="true"]::after { opacity: 1; transform: scale(1); }
+
+/* Check mark on the selected swatch (::before): ink by default, white when JS
+   flags the colour as dark ([data-dark-swatch]). */
+.invoice-editor .color-swatch-btn.active::before,
+.invoice-editor .color-swatch-btn[aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: no-repeat center / 12px 12px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c1210' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.invoice-editor .color-swatch-btn.active[data-dark-swatch]::before,
+.invoice-editor .color-swatch-btn[aria-checked="true"][data-dark-swatch]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E");
+}
+
+/* Custom picker tile */
+.invoice-editor .eswatch-custom {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px dashed var(--hairline);
+  color: var(--ink-3);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  transition: border-color 0.18s var(--ease-standard);
+}
+.invoice-editor .eswatch-custom:hover { border-color: var(--ink-3); }
+.invoice-editor .eswatch-custom input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  padding: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  opacity: 0;
+}
+.invoice-editor .eswatch-custom-label {
+  display: block;
+  margin-top: 2px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--ink-3);
+}
+/* Invalid hex typed via JS: ring in danger + helper text */
+.invoice-editor .eswatch-custom.is-invalid,
+.invoice-editor .eswatch-custom.is-invalid input[type="color"] {
+  box-shadow: 0 0 0 1.5px var(--danger);
+}
+.invoice-editor .eswatch-custom input[type="color"]::-webkit-color-swatch { border: none; border-radius: 6px; }
+.invoice-editor .eswatch-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+
+/* --------------------------------------------------------------------------
+   10. Toggle switch (role="switch") — spring knob, track colour only
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .egrid-switches { display: grid; gap: 2px; padding-bottom: 10px; }
+.invoice-editor .eswitch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.invoice-editor .eswitch-row > span { min-width: 0; }
+.invoice-editor .eswitch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(12, 18, 16, 0.18);
+  cursor: pointer;
+  transition: background 0.2s var(--ease-standard);
+}
+.invoice-editor .eswitch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(12, 18, 16, 0.25);
+  transform: translateX(0);
+  transition: transform 0.32s var(--ease-spring);
+}
+.invoice-editor .eswitch[aria-checked="true"] { background: var(--accent); }
+.invoice-editor .eswitch[aria-checked="true"]::after { transform: translateX(18px); }
+
+/* --------------------------------------------------------------------------
+   11. Selects + inputs (Document, Totals) — one control box, inline chevron
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .eopt-group { display: grid; gap: 8px; }
+.invoice-editor .efield-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.invoice-editor .efield { display: grid; gap: 5px; min-width: 0; }
+.invoice-editor .efield > span {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.invoice-editor .esel {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-ctl);
+  background-color: rgba(255, 255, 255, 0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235c675f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  font: 500 12.5px/1 "Inter", sans-serif;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease-standard), background-color 0.18s var(--ease-standard), box-shadow 0.18s var(--ease-standard);
+}
+.invoice-editor .esel:hover { background-color: #ffffff; border-color: var(--hairline); }
+.invoice-editor .esel:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(11, 107, 75, 0.16); }
+.invoice-editor .esel option,
+.invoice-editor .esel optgroup { color: #141a17; background: #ffffff; }
+
+.invoice-editor .einput {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-ctl);
+  background: rgba(255, 255, 255, 0.6);
+  font: 400 13px/1.4 "Inter", sans-serif;
+  color: var(--ink);
+  transition: border-color 0.18s var(--ease-standard), background-color 0.18s var(--ease-standard), box-shadow 0.18s var(--ease-standard);
+}
+.invoice-editor .einput::placeholder { color: var(--ink-3); }
+.invoice-editor .einput:hover { background-color: #ffffff; border-color: var(--hairline); }
+.invoice-editor .einput:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(11, 107, 75, 0.16); }
+/* Numeric fields: mono + tabular so totals never jitter */
+.invoice-editor .einput--num,
+.invoice-editor input[type="number"].einput {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.invoice-editor .efield-row { position: relative; }
+.invoice-editor .efield-row .einput--num { padding-right: 24px; }
+.invoice-editor .efield-suffix {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+/* Totals group row: switch | label/value | rate */
+.invoice-editor .etotal-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+/* --------------------------------------------------------------------------
+   12. Keyboard hint chips (Shortcuts group)
+   -------------------------------------------------------------------------- */
+
+.invoice-editor .ekeys { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.invoice-editor .ekeys li { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); }
+.invoice-editor .ekeys li span { flex: 1; }
+.invoice-editor kbd {
+  font: 500 10.5px/1 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--ink-2);
+  background: #ffffff;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 6px;
+  padding: 3px 7px;
+  box-shadow: 0 1px 0 rgba(12, 18, 16, 0.06);
+}
+/* Touch devices: hide shortcut hints (not features) */
+@media (hover: none) and (pointer: coarse) {
+  .invoice-editor .egroup[data-group="shortcuts"] { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   13. Empty / edge states (§3.10)
+   -------------------------------------------------------------------------- */
+
+/* No line items — dashed placeholder row on the canvas */
+.invoice-editor .e-empty {
+  border: 1px dashed rgba(12, 18, 16, 0.14);
+  border-radius: 8px;
+  padding: 18px;
+  margin-top: 12px;
+  text-align: center;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.invoice-editor .e-empty :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Toast — bottom-centre ink pill, one at a time (style.css default is
+   bottom-right + an off-centre animation endpoint; both are corrected here) */
+.invoice-editor .toast-notification {
+  left: 50%;
+  right: auto;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 80;
+  background: #0c1210;
+  color: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-drawer);
+  animation: none;
+}
+.invoice-editor .toast-notification .toast-icon { width: auto; height: auto; background: none; font-size: inherit; }
+.invoice-editor .app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 80;
+  background: #0c1210;
+  color: #ffffff;
+  font: 500 12.5px/1.4 "Inter", sans-serif;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-drawer);
+}
+
+/* --------------------------------------------------------------------------
+   14. Sheet customizations — CLASS-based only (the export clone strips ids)
+   -------------------------------------------------------------------------- */
+
+.invoice-sheet.font-inter { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.invoice-sheet.font-georgia { font-family: Georgia, "Times New Roman", serif; }
+.invoice-sheet.font-palatino { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.invoice-sheet.font-mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 0.96em; }
+.invoice-sheet.font-georgia .invoice-main-title,
+.invoice-sheet.font-palatino .invoice-main-title { letter-spacing: -0.01em; }
+
+/* Table styles — "ruled" is the style.css default, restated so the class is
+   real and survives template switches */
+.invoice-sheet.table-ruled .items-table th {
+  background: transparent;
+  border-top: 1px solid var(--inv-ink);
+  border-bottom: 1px solid var(--inv-ink);
+}
+.invoice-sheet.table-ruled .items-table td { border-bottom: 1px solid var(--inv-rule); }
+.invoice-sheet.table-minimal .items-table th {
+  border-top: 0;
+  border-bottom: 1px solid var(--inv-rule-strong);
+  background: transparent;
+}
+.invoice-sheet.table-minimal .items-table td { border-bottom-color: rgba(12, 18, 16, 0.05); }
+.invoice-sheet.table-zebra .items-table tr:nth-child(even) td { background: #f7f9f7; }
+.invoice-sheet.table-grid .items-table th,
+.invoice-sheet.table-grid .items-table td { border: 1px solid var(--inv-rule); }
+.invoice-sheet.table-grid .items-table th { background: var(--inv-accent-soft); }
+.invoice-sheet.table-grid .items-table tr:hover td { background: transparent; }
+
+/* Density — compact: tighter sheet padding, −2px row padding, ×0.95 leading.
+   Screen only; the print CSS in style.css owns the paper output. */
+@media screen {
+  .invoice-sheet.density-compact { padding: 34px 36px 30px; line-height: 1.425; }
+  .invoice-sheet.density-compact .items-table th { padding: 10px 10px; }
+  .invoice-sheet.density-compact .items-table td { padding: 11px 10px; }
+  .invoice-sheet.density-compact .items-table-wrapper { margin-bottom: 18px; }
+  .invoice-sheet.density-compact .totals-box { padding: 18px 20px; }
+}
+
+/* Item numbers column — hidden unless the sheet opts in */
+.items-table .col-num { width: 34px; text-align: left; padding-left: 0 !important; }
+.items-table td.col-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--inv-faint);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-sheet:not(.show-item-numbers) .col-num { display: none; }
+
+/* --------------------------------------------------------------------------
+   15. Motion — entrance (M1), paper lift (M2), edge light (M3), thumb (M4),
+   spring (M5), ring (M6), pill spinner (M10). Authored only under html.js +
+   prefers-reduced-motion: no-preference; every rest state is visible and the
+   animations use fill-mode:both, so with JS off the page renders complete.
+   Nothing loops except the spinner, which exists only while .is-saving.
+   -------------------------------------------------------------------------- */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* M1a — bar */
+  html.js .invoice-editor .ebar { animation: e-in-bar 0.45s var(--ease-out-expo) both; }
+  /* M1b — sidebar + group cascade (delay capped at 480ms via --gi) */
+  html.js .invoice-editor .eside { animation: e-in-side 0.55s var(--ease-out-expo) 0.08s both; }
+  html.js .invoice-editor .egroup {
+    animation: e-in-soft 0.35s var(--ease-out-quint) both;
+    animation-delay: min(0.12s + var(--gi, 0) * 0.028s, 0.48s);
+  }
+  /* M1c — sheet blur-rise (wrapper, never the sheet — export must stay bare) */
+  html.js .invoice-editor .ecanvas > .invoice-sheet-wrapper { animation: e-in-sheet 0.75s var(--ease-out-expo) 0.22s both; }
+
+  @keyframes e-in-bar { from { opacity: 0; transform: translateY(-14px); } }
+  @keyframes e-in-side { from { opacity: 0; transform: translateX(-16px); } }
+  @keyframes e-in-soft { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes e-in-sheet { from { opacity: 0; transform: translateY(24px); filter: blur(10px); } }
+
+  /* M2 — paper lift: up 180ms, hold 60ms, settle 320ms (560ms total) */
+  .invoice-editor .invoice-sheet.is-lifted { animation: e-paper-lift 0.56s var(--ease-out-quint); }
+  @keyframes e-paper-lift {
+    0% { transform: translateY(0); }
+    32% { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(12, 18, 16, 0.05), 0 22px 44px -20px rgba(12, 18, 16, 0.30); }
+    43% { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(12, 18, 16, 0.05), 0 22px 44px -20px rgba(12, 18, 16, 0.30); }
+    100% { transform: translateY(0); box-shadow: 0 1px 2px rgba(12, 18, 16, 0.04), 0 14px 34px -18px rgba(12, 18, 16, 0.22), 0 40px 80px -40px rgba(12, 18, 16, 0.2); }
+  }
+
+  /* M3 — edge light over the sheet's 4px accent rule (one-shot) */
+  .invoice-editor .invoice-sheet.is-flashing::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    animation: e-edge 0.5s var(--ease-out-quint);
+    pointer-events: none;
+  }
+  @keyframes e-edge { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+
+  /* M10 — autosave spinner: exists only inside the pending window */
+  .invoice-editor .save-indicator.is-saving::before,
+  .invoice-editor .save-indicator.is-saving .save-indicator-dot { animation: e-spin 0.7s linear infinite; }
+  @keyframes e-spin { to { transform: rotate(360deg); } }
+
+  /* Toast enter — fade + rise, transform keeps the -50% centring */
+  .invoice-editor .toast-notification { animation: e-toast-in 0.2s var(--ease-standard); }
+  @keyframes e-toast-in {
+    from { opacity: 0; transform: translate(-50%, 12px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Responsive — docked ≥1200 · left drawer 768–1199 · bottom sheet <768
+   -------------------------------------------------------------------------- */
+
+/* 768–1199px: left drawer + scrim */
+@media screen and (max-width: 1199px) {
+  .invoice-editor .eshell { grid-template-columns: minmax(0, 1fr); }
+  .invoice-editor .ebar-customise { display: inline-flex; }
+  .invoice-editor .eside {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 70; /* above the bar (60) and scrim (65); inert set by JS when closed */
+    width: 360px;
+    max-width: 92vw;
+    max-height: 100dvh;
+    border-radius: 0 var(--r-sheet) var(--r-sheet) 0;
+    border-left: 0;
+    box-shadow: var(--sh-drawer);
+    padding-top: 10px;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.4s var(--ease-out-expo), visibility 0s linear 0.4s;
+  }
+  .invoice-editor .eside.is-open {
+    visibility: visible;
+    transform: translateX(0);
+    transition: transform 0.4s var(--ease-out-expo), visibility 0s;
+  }
+  .invoice-editor .eside-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(12, 18, 16, 0.32);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.24s var(--ease-standard);
+  }
+  .invoice-editor .eside-scrim[hidden] { display: none; }
+  .invoice-editor .eside-scrim.is-on { opacity: 1; }
+
+  /* M8 — groups cascade as the panel opens */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    html.js .invoice-editor .eside.is-open .egroup {
+      animation: e-in-soft 0.4s var(--ease-out-quint) both;
+      animation-delay: calc(var(--gi, 0) * 0.06s);
+    }
+  }
+}
+
+/* <768px: bottom sheet */
+@media screen and (max-width: 767px) {
+  .invoice-editor { --bar-h: 56px; }
+  .invoice-editor .eshell { padding-bottom: 72px; }
+  .invoice-editor .ebar-inner { grid-template-columns: auto 1fr; gap: 8px; }
+  .invoice-editor .ebar-back, .invoice-editor .ebar-status { display: none; }
+  .invoice-editor .ebar-actions { justify-content: flex-end; }
+  .invoice-editor .eside {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    height: min(86dvh, 720px);
+    max-height: none;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    border: 1px solid var(--hairline-soft);
+    border-bottom: 0;
+    box-shadow: var(--sh-drawer);
+    padding: 22px 0 max(16px, env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    /* exit: 300ms ease-in; entry overridden in .is-open */
+    transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.3s;
+  }
+  .invoice-editor .eside.is-open {
+    transform: translateY(0);
+    transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+  }
+  .invoice-editor .eside-handle {
+    display: block;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(12, 18, 16, 0.18);
+  }
+  .invoice-editor .efield-grid { grid-template-columns: 1fr; }
+}
+
+/* App bar label-collapse priority (§3.1): ≤1279 Email/Print/Sample/Clear,
+   ≤1023 also Share/Invoices (badge stays), ≤560 Customise/PDF. Labels stay in
+   aria-label + title (HTML). Buttons square off to 40×40 icon targets. */
+@media screen and (max-width: 1279px) {
+  .invoice-editor :is(#btnEmailInvoice, #btnPrintInvoice, #btnSampleInvoice, #btnClearInvoice) span { display: none; }
+  .invoice-editor :is(#btnEmailInvoice, #btnPrintInvoice, #btnSampleInvoice, #btnClearInvoice) { width: 40px; padding: 0; }
+}
+@media screen and (max-width: 1023px) {
+  .invoice-editor #btnShareInvoice span { display: none; }
+  .invoice-editor #btnShareInvoice { width: 40px; padding: 0; }
+  .invoice-editor #btnHistoryToggle span:not(.badge-count) { display: none; }
+  .invoice-editor #btnHistoryToggle { width: 40px; padding: 0; }
+  .invoice-editor .ebar-brand span:not(.ebar-chip) { display: none; }
+  .invoice-editor .ebar-inner { gap: 8px; }
+}
+@media screen and (max-width: 560px) {
+  .invoice-editor #btnDownloadPdf span { display: none; }
+  .invoice-editor #btnDownloadPdf { width: 40px; padding: 0; }
+  .invoice-editor .ebar-customise span { display: none; }
+  .invoice-editor .ebar-customise { width: 40px; padding: 0; }
+  .invoice-editor .ebar-group + .ebar-group { margin-left: 0; padding-left: 6px; }
+}
+
+/* Touch: every tap target ≥44×44 at (pointer: coarse) */
+@media (pointer: coarse) {
+  .invoice-editor .ebar-btn { min-height: 44px; min-width: 44px; }
+  .invoice-editor .ebar-btn--primary { min-height: 44px; }
+  .invoice-editor .egroup-head { min-height: 44px; }
+  .invoice-editor .eseg { height: 44px; }
+  .invoice-editor .eseg button { height: 38px; }
+  .invoice-editor .eswitch-row { min-height: 44px; }
+  .invoice-editor .eswitch::before { content: ""; position: absolute; inset: -11px; }
+  /* Swatches keep their 28px visual size; the ::before pad extends the hit
+     area (the active check background stays centred, so it still renders). */
+  .invoice-editor .color-swatch-btn::before { content: ""; position: absolute; inset: -11px; }
+  .invoice-editor .color-swatch-btn.active::before,
+  .invoice-editor .color-swatch-btn[aria-checked="true"]::before { inset: -11px; }
+}
+
+/* --------------------------------------------------------------------------
+   17. Reduced motion — neutralise every authored animation and transition;
+   rest states are already visible because entrances are html.js-gated and
+   the drawer's hidden state is transform-based (instant, never stuck).
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .invoice-editor [data-anim] {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .invoice-editor *,
+  .invoice-editor *::before,
+  .invoice-editor *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   18. Print — the sheet prints bare as style.css defines; chrome, motion
+   hooks and legacy infinite pulses never reach the paper.
+   -------------------------------------------------------------------------- */
+
+@media print {
+  .invoice-editor .ebar,
+  .invoice-editor .eside,
+  .invoice-editor .eside-scrim,
+  .invoice-editor .eside-handle,
+  .invoice-editor .home-grain,
+  .invoice-editor .skip-link,
+  .invoice-editor .app-toast,
+  .invoice-editor .toast-notification,
+  .invoice-editor .modal-backdrop,
+  .invoice-editor .history-drawer,
+  .invoice-editor .drawer-backdrop,
+  .invoice-editor .shared-invoice-banner,
+  .invoice-editor .e-empty,
+  .invoice-editor #postPdfBusinessPromo { display: none !important; }
+
+  .invoice-editor .eshell { display: block; padding: 0; max-width: none; }
+  .invoice-editor .ecanvas { display: block; padding: 0; }
+  .invoice-editor .ecanvas::before { display: none; }
+
+  .invoice-editor .ecanvas > .invoice-sheet-wrapper { animation: none !important; margin: 0; perspective: none; }
+  .invoice-editor .invoice-sheet.is-lifted,
+  .invoice-editor .invoice-sheet.is-flashing::after { animation: none !important; }
+  .invoice-editor .invoice-sheet.is-flashing::after { content: none !important; }
+  /* No sticky/lock surprises when printing with the drawer open */
+  body.invoice-editor.e-locked { overflow: visible !important; }
+}
+
+/* ==========================================================================
+   19. Saved Invoices drawer — Daybreak Ledger re-skin
+   Scoped under .invoice-editor so it outranks the legacy style.css drawer
+   block without editing it. Glass panel, hairline rules, mono ledger labels,
+   one ink-gradient primary, emerald only for active / focus / Paid.
+   ========================================================================== */
+
+.invoice-editor .drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(12, 18, 16, 0.32);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: e-drawer-fade 0.24s var(--ease-standard) both;
+}
+@keyframes e-drawer-fade { from { opacity: 0; } }
+
+/* Panel: floating glass sheet (desktop) — 18px radii, hairline, no legacy
+   -4px/25px black shadow, no 100vh (anchored top/bottom inside the viewport). */
+.invoice-editor .history-drawer {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  overflow: hidden;
+  background: rgba(246, 248, 245, 0.90);
+  -webkit-backdrop-filter: blur(20px) saturate(1.08);
+  backdrop-filter: blur(20px) saturate(1.08);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--sh-drawer), inset 0 1px 0 #ffffff;
+  visibility: hidden;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.38s var(--ease-out-expo), visibility 0s linear 0.38s;
+}
+.invoice-editor .history-drawer.open {
+  visibility: visible;
+  transform: translateX(0);
+  transition: transform 0.38s var(--ease-out-expo), visibility 0s;
+}
+
+/* Header ---------------------------------------------------------------- */
+.invoice-editor .drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 14px 20px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.invoice-editor .drawer-title-group { display: grid; gap: 4px; min-width: 0; }
+.invoice-editor .drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: 600 17px/1.2 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.invoice-editor .drawer-title svg { flex: 0 0 auto; color: var(--ink-2); opacity: 0.85; }
+.invoice-editor .drawer-subtitle {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+/* Close: 36px glass square, inline SVG, visible focus ring via global rule */
+.invoice-editor .btn-close-drawer {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-ctl);
+  background: var(--glass);
+  color: var(--ink-2);
+  box-shadow: inset 0 1px 0 #ffffff, var(--sh-ctl);
+  cursor: pointer;
+  transition: color 0.18s var(--ease-standard), background 0.18s var(--ease-standard),
+              border-color 0.18s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .btn-close-drawer:hover { background: #ffffff; border-color: var(--hairline); color: var(--ink); }
+.invoice-editor .btn-close-drawer:active { transform: scale(0.95); }
+.invoice-editor .btn-close-drawer svg { display: block; }
+
+/* Toolbar: ONE ink-gradient pill primary on top, two glass pills below ---- */
+.invoice-editor .drawer-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 14px 20px 12px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.invoice-editor .btn-drawer-primary {
+  grid-column: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #0c1210;
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  color: #ffffff;
+  font: 600 13px/1 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px -14px rgba(12, 18, 16, 0.55);
+  transition: box-shadow 0.18s var(--ease-standard), transform 0.18s var(--ease-standard);
+}
+.invoice-editor .btn-drawer-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.24) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+.invoice-editor .btn-drawer-primary:hover {
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 24px var(--accent-glow), 0 12px 24px -14px rgba(12, 18, 16, 0.5);
+}
+.invoice-editor .btn-drawer-primary:hover::after { transform: translateX(130%); }
+.invoice-editor .btn-drawer-primary:active { transform: scale(0.97); }
+.invoice-editor .btn-drawer-primary svg { flex: 0 0 auto; }
+
+.invoice-editor .btn-drawer-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  color: var(--ink);
+  font: 500 12.5px/1 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #ffffff;
+  transition: background 0.18s var(--ease-standard), border-color 0.18s var(--ease-standard),
+              color 0.18s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .btn-drawer-secondary:hover { background: #ffffff; border-color: var(--hairline); color: var(--ink); }
+.invoice-editor .btn-drawer-secondary:active { transform: scale(0.98); }
+.invoice-editor .btn-drawer-secondary svg { flex: 0 0 auto; opacity: 0.78; }
+
+/* Filter tabs: hairline row, mono counts, animated 2px emerald underline --- */
+.invoice-editor .drawer-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: transparent;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.invoice-editor .drawer-tabs::-webkit-scrollbar { display: none; }
+.invoice-editor .drawer-tab {
+  position: relative;
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 500 12.5px/1 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s var(--ease-standard);
+}
+.invoice-editor .drawer-tab span {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  transition: color 0.18s var(--ease-standard);
+}
+.invoice-editor .drawer-tab:hover { color: var(--ink); }
+.invoice-editor .drawer-tab.active { color: var(--ink); font-weight: 600; background: none; }
+.invoice-editor .drawer-tab.active span { color: var(--accent); }
+.invoice-editor .drawer-tab::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: transform 0.26s var(--ease-out-quint), opacity 0.18s var(--ease-standard);
+  pointer-events: none;
+}
+.invoice-editor .drawer-tab.active::after { opacity: 1; transform: scaleX(1); }
+
+/* List ------------------------------------------------------------------- */
+.invoice-editor .drawer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  background: transparent;
+}
+.invoice-editor .drawer-list::-webkit-scrollbar { width: 8px; }
+.invoice-editor .drawer-list::-webkit-scrollbar-thumb { background: rgba(12, 18, 16, 0.14); border-radius: 8px; }
+
+/* Ledger card ------------------------------------------------------------ */
+.invoice-editor .invoice-card {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px 12px 10px 14px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-panel);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(12, 18, 16, 0.04);
+  transition: transform 0.18s var(--ease-standard), border-color 0.18s var(--ease-standard),
+              box-shadow 0.18s var(--ease-standard), background 0.18s var(--ease-standard);
+}
+.invoice-editor .invoice-card:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+  border-color: var(--hairline);
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 22px -16px rgba(12, 18, 16, 0.4);
+}
+.invoice-editor .invoice-card.active-current {
+  background: #ffffff;
+  border-color: var(--hairline);
+}
+.invoice-editor .invoice-card.active-current::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.invoice-editor .card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.invoice-editor .card-id { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.invoice-editor .card-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.invoice-editor .card-current {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Status pill — a real button; muted tint per state, emerald only for Paid,
+   danger tint only for Overdue. */
+.invoice-editor .status-pill {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(12, 18, 16, 0.06);
+  color: var(--ink-2);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.18s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .status-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.invoice-editor .status-pill:hover { filter: brightness(0.96); }
+.invoice-editor .status-pill:active { transform: scale(0.96); }
+.invoice-editor .pill-Draft { background: rgba(12, 18, 16, 0.06); color: var(--ink-2); }
+.invoice-editor .pill-Sent { background: rgba(31, 78, 140, 0.10); color: #1f4e8c; }
+.invoice-editor .pill-Paid { background: rgba(11, 107, 75, 0.12); color: var(--accent-deep); }
+.invoice-editor .pill-Overdue { background: rgba(185, 58, 40, 0.11); color: var(--danger); }
+
+.invoice-editor .card-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 9px;
+}
+.invoice-editor .card-client {
+  min-width: 0;
+  margin: 0;
+  font: 600 14px/1.35 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.invoice-editor .card-total {
+  flex: 0 0 auto;
+  text-align: right;
+  font: 600 14px/1.35 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.invoice-editor .card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline-soft);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.invoice-editor .card-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.invoice-editor .card-date svg { flex: 0 0 auto; opacity: 0.7; }
+
+.invoice-editor .card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+}
+.invoice-editor .btn-card-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.18s var(--ease-standard), background 0.18s var(--ease-standard),
+              border-color 0.18s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .btn-card-action svg { display: block; }
+.invoice-editor .btn-card-action:hover { color: var(--ink); background: var(--track); }
+.invoice-editor .btn-card-action:active { transform: scale(0.94); }
+.invoice-editor .btn-card-action.btn-card-open { color: var(--ink); background: rgba(12, 18, 16, 0.06); }
+.invoice-editor .btn-card-action.btn-card-open:hover { background: rgba(12, 18, 16, 0.10); }
+.invoice-editor .btn-card-action.btn-card-delete { color: var(--ink-3); }
+.invoice-editor .btn-card-action.btn-card-delete:hover {
+  color: var(--danger);
+  background: rgba(185, 58, 40, 0.08);
+  border-color: rgba(185, 58, 40, 0.22);
+}
+
+/* Empty state ------------------------------------------------------------ */
+.invoice-editor .drawer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: auto 0;
+  padding: 36px 20px 40px;
+}
+.invoice-editor .drawer-empty-icon { color: var(--ink-3); opacity: 0.6; margin-bottom: 14px; }
+.invoice-editor .drawer-empty-title {
+  margin: 0;
+  font: 600 14px/1.4 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.invoice-editor .drawer-empty-desc {
+  max-width: 28rem;
+  margin: 6px 0 18px;
+  font: 400 12.5px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink-3);
+}
+.invoice-editor .drawer-empty-cta { height: 38px; padding: 0 16px; }
+
+/* Footer: backup / export tools ----------------------------------------- */
+.invoice-editor .drawer-footer-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  padding: 10px 16px 12px;
+  background: rgba(255, 255, 255, 0.5);
+  border-top: 1px solid var(--hairline-soft);
+}
+.invoice-editor .btn-drawer-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 6px;
+  margin: 0;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--r-ctl);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink-2);
+  font: 500 11.5px/1 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.18s var(--ease-standard), background 0.18s var(--ease-standard),
+              border-color 0.18s var(--ease-standard), transform 0.12s var(--ease-standard);
+}
+.invoice-editor .btn-drawer-tool:hover {
+  color: var(--ink);
+  background: #ffffff;
+  border-color: var(--hairline);
+}
+.invoice-editor .btn-drawer-tool:active { transform: scale(0.97); }
+.invoice-editor .btn-drawer-tool svg { flex: 0 0 auto; opacity: 0.72; }
+.invoice-editor .btn-restore-label { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Drawer responsive: full-width bottom sheet under 768px ---------------- */
+@media screen and (max-width: 767px) {
+  .invoice-editor .history-drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: min(88dvh, 760px);
+    border: 1px solid var(--hairline);
+    border-bottom: 0;
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    box-shadow: 0 -18px 48px -24px rgba(12, 18, 16, 0.38), inset 0 1px 0 #ffffff;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.3s;
+  }
+  .invoice-editor .history-drawer.open {
+    visibility: visible;
+    transform: translateY(0);
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+  }
+  .invoice-editor .drawer-header { padding: 16px 14px 12px 18px; }
+  .invoice-editor .drawer-toolbar { padding: 12px 16px 10px; }
+  .invoice-editor .drawer-tabs { padding: 0 10px; }
+  .invoice-editor .drawer-list { padding: 12px 14px 14px; }
+  .invoice-editor .drawer-footer-actions {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+  .invoice-editor .btn-drawer-tool { font-size: 11px; }
+}
+
+/* Touch: 44px targets inside the drawer at (pointer: coarse) ------------ */
+@media (pointer: coarse) {
+  .invoice-editor .btn-close-drawer { width: 44px; height: 44px; }
+  .invoice-editor .btn-drawer-secondary { min-height: 44px; }
+  .invoice-editor .btn-drawer-primary { min-height: 46px; }
+  .invoice-editor .drawer-tab { height: 44px; }
+  .invoice-editor .btn-card-action { width: 44px; height: 44px; }
+  .invoice-editor .status-pill::after { content: ""; position: absolute; inset: -10px -4px; }
+  .invoice-editor .btn-drawer-tool { min-height: 44px; }
+  .invoice-editor .drawer-empty-cta { min-height: 44px; }
+}
+
+/* Reduced motion: drawer slides, lifts, underlines and fades are one-shot and
+   never loop; neutralise them for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .invoice-editor .drawer-backdrop { animation: none; }
+  .invoice-editor .history-drawer,
+  .invoice-editor .history-drawer.open { transition: none !important; }
+  .invoice-editor .invoice-card:hover { transform: none; }
+  .invoice-editor .drawer-tab::after { transition: none; }
+  .invoice-editor .btn-drawer-primary::after { display: none; }
+}

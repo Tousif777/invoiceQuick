@@ -344,6 +344,12 @@
     showQr: false,
     qrLink: '',
     layout: 'modern',
+    font: 'inter',
+    tableStyle: 'ruled',
+    density: 'comfortable',
+    showItemNumbers: false,
+    showPoNumber: false,
+    showDueDate: true,
     docType: 'INVOICE',
     accentColor: '#0d6b4f',
 
@@ -428,6 +434,7 @@
       showSaveIndicator();
     } catch (e) {
       console.warn('Storage save error:', e);
+      showSaveError();
     }
   }
 
@@ -784,6 +791,12 @@
       tm: state.terms || '',
       stm: state.showTerms ? 1 : 0,
       ly: state.layout || 'modern',
+      fnt: state.font || 'inter',
+      tbl: state.tableStyle || 'ruled',
+      dns: state.density || 'comfortable',
+      sin: state.showItemNumbers ? 1 : 0,
+      spo: state.showPoNumber ? 1 : 0,
+      sdd: state.showDueDate === false ? 0 : 1,
       ac: state.accentColor || '#0d6b4f',
       stp: state.stamp || 'none',
       ap: state.amountPaid !== undefined ? state.amountPaid : 0,
@@ -842,6 +855,12 @@
         terms: p.tm !== undefined ? p.tm : DEFAULT_STATE.terms,
         showTerms: p.stm !== undefined ? Boolean(p.stm) : true,
         layout: p.ly || 'modern',
+        font: p.fnt || 'inter',
+        tableStyle: p.tbl || 'ruled',
+        density: p.dns || 'comfortable',
+        showItemNumbers: Boolean(p.sin),
+        showPoNumber: Boolean(p.spo),
+        showDueDate: p.sdd === undefined ? true : Boolean(p.sdd),
         accentColor: p.ac || '#0d6b4f',
         stamp: p.stp || 'none',
         amountPaid: p.ap !== undefined ? Number(p.ap) : 0,
@@ -862,12 +881,19 @@
 
   function getShareInvoiceUrl() {
     const encoded = serializeInvoiceForShare();
-    // Keep a locale directory (/de/) but never a file path: /index.html/ and
-    // /receipt-maker.html/ are 404s on GitHub Pages. The invoice travels in the hash.
-    let sharePath = window.location.pathname.replace(/index\.html$/, '');
-    if (!sharePath.endsWith('/')) sharePath = '/';
-    const base = window.location.origin + sharePath;
-    return base + '#inv=' + encoded;
+    const p = window.location.pathname;
+    let sharePath;
+    if (/\/(de|es|fr|pt|it)\/?$/.test(p) || /\/(de|es|fr|pt|it)\/index\.html$/.test(p)) {
+      // locale homes keep their own editor
+      sharePath = p.replace(/index\.html$/, '');
+      if (!sharePath.endsWith('/')) sharePath += '/';
+    } else if (/editor\.html$/.test(p)) {
+      sharePath = p;
+    } else {
+      // root index or any tool page: send the link to the dedicated editor
+      sharePath = p.replace(/[^/]*$/, 'editor.html');
+    }
+    return window.location.origin + sharePath + '#inv=' + encoded;
   }
 
   function loadFromStorage() {
@@ -993,16 +1019,42 @@
     }
   }
 
+  let saveSettleTimer = null;
   function showSaveIndicator() {
     const ind = document.getElementById('saveIndicator');
-    if (ind) {
-      ind.innerHTML = '<span class="save-indicator-dot"></span> Saved Live';
-      ind.classList.add('visible');
-      clearTimeout(ind._timer);
+    if (!ind) return;
+    // Pill reads "Saving…" while the debounced history write is pending, then settles to "Saved HH:MM".
+    clearTimeout(ind._timer);
+    if (saveSettleTimer) clearTimeout(saveSettleTimer);
+    ind.classList.remove('is-error');
+    ind.classList.add('visible', 'is-saving');
+    ind.innerHTML = '<span class="save-indicator-dot"></span> Saving…';
+    saveSettleTimer = setTimeout(() => {
+      saveSettleTimer = null;
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      ind.classList.remove('is-saving');
+      ind.innerHTML = `<span class="save-indicator-dot"></span> Saved ${stamp}`;
       ind._timer = setTimeout(() => {
         ind.classList.remove('visible');
       }, 1800);
+    }, 350);
+  }
+
+  function showSaveError() {
+    const ind = document.getElementById('saveIndicator');
+    if (!ind) return;
+    clearTimeout(ind._timer);
+    if (saveSettleTimer) {
+      clearTimeout(saveSettleTimer);
+      saveSettleTimer = null;
     }
+    ind.classList.remove('is-saving');
+    ind.classList.add('visible', 'is-error');
+    ind.innerHTML = '<span class="save-indicator-dot"></span> Not saved';
+    ind._timer = setTimeout(() => {
+      ind.classList.remove('visible');
+    }, 2600);
   }
 
   // ==========================================
@@ -1063,9 +1115,13 @@
     const drawer = document.getElementById('historyDrawer');
     const backdrop = document.getElementById('historyDrawerBackdrop');
     if (drawer && backdrop) {
+      drawer.inert = false;
       drawer.classList.add('open');
       backdrop.style.display = 'block';
+      document.body.classList.add('e-locked');
       renderHistoryDrawer();
+      const closeBtn = document.getElementById('btnCloseDrawer');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
   }
 
@@ -1073,8 +1129,16 @@
     const drawer = document.getElementById('historyDrawer');
     const backdrop = document.getElementById('historyDrawerBackdrop');
     if (drawer && backdrop) {
+      const wasOpen = drawer.classList.contains('open');
       drawer.classList.remove('open');
+      drawer.inert = true;
       backdrop.style.display = 'none';
+      const sidebarOpen = document.getElementById('editorSidebar')?.classList.contains('is-open');
+      if (!sidebarOpen) document.body.classList.remove('e-locked');
+      if (wasOpen) {
+        const trigger = document.getElementById('btnHistoryToggle');
+        if (trigger) trigger.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -1098,47 +1162,97 @@
     if (countPaid) countPaid.textContent = invoices.filter(i => i.status === 'Paid').length;
     if (countOverdue) countOverdue.textContent = invoices.filter(i => i.status === 'Overdue').length;
 
+    document.querySelectorAll('.drawer-tab').forEach(tab => {
+      const isOn = tab.dataset.filter === activeHistoryFilter;
+      tab.classList.toggle('active', isOn);
+      tab.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
+
     const filtered = activeHistoryFilter === 'all' 
       ? invoices 
       : invoices.filter(i => i.status === activeHistoryFilter);
 
     if (filtered.length === 0) {
+      const nothingSaved = invoices.length === 0;
+      const emptyTitle = nothingSaved
+        ? 'No saved invoices yet'
+        : `No ${activeHistoryFilter.toLowerCase()} invoices`;
+      const emptyDesc = nothingSaved
+        ? 'Invoices you create or edit are stored here automatically — private to this browser, never uploaded.'
+        : `None of your saved invoices are marked ${activeHistoryFilter} yet. Tap a status pill on any invoice to change it.`;
       container.innerHTML = `
-        <div style="text-align: center; padding: 48px 16px; color: var(--text-dim);">
-          <div style="font-size: 2.4rem; margin-bottom: 10px;">📂</div>
-          <div style="font-weight: 700; color: var(--text-main); font-size: 1rem;">No ${activeHistoryFilter === 'all' ? '' : activeHistoryFilter} Invoices</div>
-          <div style="font-size: 0.82rem; margin-top: 6px; line-height: 1.5;">Invoices you edit or create are automatically stored here.</div>
+        <div class="drawer-empty">
+          <svg class="drawer-empty-icon" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 7h15l8 8v26H13z"/>
+            <path d="M28 7v8h8"/>
+            <path d="M18 23h12M18 29h12M18 35h7"/>
+          </svg>
+          <p class="drawer-empty-title">${emptyTitle}</p>
+          <p class="drawer-empty-desc">${emptyDesc}</p>
+          ${nothingSaved
+            ? '<button type="button" class="drawer-empty-cta btn-drawer-secondary" data-empty-sample>' +
+              '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>' +
+              'Load a sample</button>'
+            : `<button type="button" class="drawer-empty-cta btn-drawer-secondary" data-empty-all>Show all (${invoices.length})</button>`}
         </div>
       `;
+      const sampleBtn = container.querySelector('[data-empty-sample]');
+      if (sampleBtn) {
+        sampleBtn.addEventListener('click', () => {
+          fillSampleData();
+          closeHistoryDrawer();
+          showToast('Sample invoice loaded', '✓');
+        });
+      }
+      const showAllBtn = container.querySelector('[data-empty-all]');
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          activeHistoryFilter = 'all';
+          renderHistoryDrawer();
+        });
+      }
       return;
     }
+
+    const iconCalendar = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+    const iconOpen = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+    const iconDuplicate = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+    const iconTrash = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
 
     container.innerHTML = filtered.map(inv => {
       const isCurrent = (inv.id === state.invoiceId);
       const symbol = (CURRENCIES[inv.currency] || CURRENCIES.USD).symbol;
       const amtStr = `${symbol}${Number(inv.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const status = inv.status || 'Draft';
+      const invNum = escapeHtml(inv.invoiceNumber || 'INV-1001');
+      const clientName = escapeHtml(inv.clientName || 'Unnamed Client');
+      const issueDate = escapeHtml(inv.issueDate || 'No date');
+      const safeId = escapeHtml(inv.id);
 
       return `
-        <div class="invoice-card ${isCurrent ? 'active-current' : ''}">
+        <article class="invoice-card ${isCurrent ? 'active-current' : ''}">
           <div class="card-top">
-            <span class="card-num">${inv.invoiceNumber || 'INV-1001'}</span>
-            <button type="button" class="status-pill pill-${inv.status || 'Draft'}" data-toggle-status="${inv.id}" title="Click to cycle status (Draft -> Sent -> Paid -> Overdue)">
-              ${inv.status || 'Draft'}
+            <span class="card-id">
+              <span class="card-num">${invNum}</span>
+              ${isCurrent ? '<span class="card-current">Current</span>' : ''}
+            </span>
+            <button type="button" class="status-pill pill-${status}" data-toggle-status="${safeId}" title="Click to cycle status (Draft → Sent → Paid → Overdue)" aria-label="Status: ${status}. Change status">
+              ${status}
             </button>
           </div>
-          <div class="card-client" title="${inv.clientName || 'Unnamed Client'}">
-            ${inv.clientName || 'Unnamed Client'}
-          </div>
-          <div class="card-meta-row">
-            <span>📅 ${inv.issueDate || 'No date'}</span>
+          <div class="card-main">
+            <span class="card-client" title="${clientName}">${clientName}</span>
             <span class="card-total">${amtStr}</span>
           </div>
-          <div class="card-actions">
-            <button type="button" class="btn-card-action" data-load-id="${inv.id}">Open</button>
-            <button type="button" class="btn-card-action" data-dup-id="${inv.id}">Duplicate</button>
-            <button type="button" class="btn-card-action btn-card-delete" data-del-id="${inv.id}" title="Delete Invoice">🗑️</button>
+          <div class="card-meta-row">
+            <span class="card-date">${iconCalendar}${issueDate}</span>
+            <div class="card-actions">
+              <button type="button" class="btn-card-action btn-card-open" data-load-id="${safeId}" title="Open invoice" aria-label="Open invoice ${invNum}">${iconOpen}</button>
+              <button type="button" class="btn-card-action" data-dup-id="${safeId}" title="Duplicate invoice" aria-label="Duplicate invoice ${invNum}">${iconDuplicate}</button>
+              <button type="button" class="btn-card-action btn-card-delete" data-del-id="${safeId}" title="Delete invoice" aria-label="Delete invoice ${invNum}">${iconTrash}</button>
+            </div>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
 
@@ -1499,6 +1613,11 @@
 
     tbody.innerHTML = '';
 
+    // Only render the row-number cell when the table header declares one
+    // (editor.html does; the legacy locale pages keep the original 4-column head).
+    const itemsTable = tbody.closest('table');
+    const hasNumberColumn = Boolean(itemsTable && itemsTable.querySelector('thead .col-num'));
+
     state.items.forEach((item, index) => {
       const tr = document.createElement('tr');
       tr.dataset.index = index;
@@ -1511,6 +1630,7 @@
       const rowTotal = q * r;
 
       tr.innerHTML = `
+        ${hasNumberColumn ? `<td class="col-num">${index + 1}</td>` : ''}
         <td class="col-desc">
           <textarea class="table-input item-desc" rows="1" placeholder="Description of service or product" style="resize: none; overflow: hidden; height: auto; display: block; width: 100%; box-sizing: border-box; line-height: 1.45;">${escapeHtml(item.description)}</textarea>
         </td>
@@ -1585,6 +1705,10 @@
     }
   }
 
+  let grandCountRaf = null;
+  let grandCountLockUntil = 0;
+  let grandTotalPainted = false;
+
   function updateTotals() {
     const { subtotal, taxAmount, discountAmount, shippingAmount, grandTotal, amountPaid, balanceDue } = calculateTotals();
 
@@ -1624,7 +1748,40 @@
     if (grandEl) {
       const prev = grandEl.textContent;
       const next = formatMoney(grandTotal);
-      grandEl.textContent = next;
+      const isRepaint = grandTotalPainted;
+      grandTotalPainted = true;
+      const fromNum = Number(String(prev || '').replace(/[^0-9.]/g, ''));
+      const canCount = isRepaint && prev && prev !== next && !Number.isNaN(fromNum) &&
+        !prefersReducedMotion() && !grandEl.closest('.invoice-export') &&
+        Date.now() >= grandCountLockUntil;
+
+      if (grandCountRaf) {
+        cancelAnimationFrame(grandCountRaf);
+        grandCountRaf = null;
+      }
+
+      if (canCount) {
+        grandCountLockUntil = Date.now() + 650;
+        grandEl.style.fontVariantNumeric = 'tabular-nums';
+        const toNum = grandTotal;
+        const startTime = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - startTime) / 450);
+          const eased = 1 - Math.pow(1 - t, 3);
+          grandEl.textContent = formatMoney(fromNum + (toNum - fromNum) * eased);
+          if (t < 1) {
+            grandCountRaf = requestAnimationFrame(step);
+          } else {
+            // Never leave a mid-count value on screen once the loop ends.
+            grandCountRaf = null;
+            grandEl.textContent = next;
+          }
+        };
+        grandCountRaf = requestAnimationFrame(step);
+      } else {
+        grandEl.textContent = next;
+      }
+
       if (prev && prev !== next) {
         grandEl.classList.remove('total-amount-bump');
         void grandEl.offsetWidth; // Force DOM reflow to re-trigger CSS animation
@@ -1649,6 +1806,11 @@
       } else {
         poRow.classList.remove('empty-meta-field');
       }
+      // The print stylesheet keys off .empty-meta-field; the sidebar switch adds a
+      // second, screen-side gate so an enabled-but-empty P.O. row still shows for typing.
+      const show = Boolean(state.showPoNumber) || (state.poNumber || '').trim() !== '';
+      poRow.classList.toggle('force-hidden', !show);
+      poRow.style.display = show ? 'flex' : 'none';
     }
   }
 
@@ -1842,6 +2004,18 @@ ${sender}`;
         btnToggleBadge.textContent = state.showPoweredBy !== false ? '✕ Hide footer' : '➕ Show footer';
       }
     }
+
+    // P.O. row: visible when the sidebar switch is on or the field already has text.
+    updatePoVisibility();
+
+    // Due date row + presets: hide via display so the #dueDate input stays in the DOM
+    // for updateTermsActiveState() and the preset buttons.
+    const dueInput = document.getElementById('dueDate');
+    const dueRow = dueInput ? dueInput.closest('.meta-field-row') : null;
+    const duePresetsRow = document.querySelector('.due-presets-row');
+    const showDue = state.showDueDate !== false;
+    if (dueRow) dueRow.style.display = showDue ? 'flex' : 'none';
+    if (duePresetsRow) duePresetsRow.style.display = showDue ? 'flex' : 'none';
   }
 
   function renderLayout() {
@@ -1854,6 +2028,68 @@ ${sender}`;
     sheet.classList.add(`layout-${activeLayout}`);
 
     if (selector) selector.value = activeLayout;
+  }
+
+  const SHEET_STYLES = {
+    font: ['font-inter', 'font-georgia', 'font-palatino', 'font-mono'],
+    tableStyle: ['table-ruled', 'table-minimal', 'table-zebra', 'table-grid'],
+    density: ['density-comfortable', 'density-compact']
+  };
+
+  function renderSheetStyles() {
+    const sheet = document.getElementById('invoiceSheet');
+    if (!sheet) return;
+
+    sheet.classList.remove(...SHEET_STYLES.font, ...SHEET_STYLES.tableStyle, ...SHEET_STYLES.density);
+    sheet.classList.add(`font-${state.font || 'inter'}`);
+    sheet.classList.add(`table-${state.tableStyle || 'ruled'}`);
+    sheet.classList.add(`density-${state.density || 'comfortable'}`);
+    sheet.classList.toggle('show-item-numbers', Boolean(state.showItemNumbers));
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  let sheetFlashLock = false;
+  function flashSheet() {
+    if (sheetFlashLock || prefersReducedMotion()) return;
+    const sheet = document.getElementById('invoiceSheet');
+    if (!sheet) return;
+    sheetFlashLock = true;
+    sheet.classList.add('is-lifted', 'is-flashing');
+    setTimeout(() => {
+      sheet.classList.remove('is-lifted', 'is-flashing');
+      sheetFlashLock = false;
+    }, 600);
+  }
+
+  function syncEditorControls() {
+    const segs = document.querySelectorAll('.eseg');
+    if (!segs.length) return;
+    const values = {
+      layout: state.layout || 'modern',
+      font: state.font || 'inter',
+      table: state.tableStyle || 'ruled',
+      density: state.density || 'comfortable'
+    };
+    segs.forEach((segEl) => {
+      const key = segEl.dataset.seg;
+      if (!(key in values)) return;
+      const buttons = Array.from(segEl.querySelectorAll('button'));
+      buttons.forEach((btn, i) => {
+        const on = btn.dataset.value === values[key];
+        btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
+        if (on) segEl.style.setProperty('--i', i);
+      });
+    });
+
+    document.querySelectorAll('.eswitch[data-toggle]').forEach((sw) => {
+      const key = sw.dataset.toggle;
+      const on = key === 'showDueDate' ? state.showDueDate !== false : Boolean(state[key]);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
   }
 
   function renderDocType() {
@@ -1996,6 +2232,7 @@ ${sender}`;
 
     renderLogo();
     renderLayout();
+    renderSheetStyles();
     renderDocType();
     renderAccentColor();
     renderSectionVisibility();
@@ -2007,6 +2244,7 @@ ${sender}`;
     updateTermsActiveState();
     renderSignatureImage();
     updateHistoryBadge();
+    syncEditorControls();
   }
 
   function fillSampleData() {
@@ -2060,6 +2298,13 @@ ${sender}`;
       showQr: state.showQr || false,
       qrLink: state.qrLink || '',
       layout: state.layout || 'modern',
+      font: state.font || 'inter',
+      tableStyle: state.tableStyle || 'ruled',
+      density: state.density || 'comfortable',
+      showItemNumbers: Boolean(state.showItemNumbers),
+      showPoNumber: Boolean(state.showPoNumber),
+      showDueDate: state.showDueDate !== false,
+      lang: state.lang || 'en',
       docType: 'INVOICE',
       accentColor: state.accentColor || '#0d6b4f',
       stamp: 'none',
@@ -2266,6 +2511,38 @@ ${sender}`;
       drawerBackdrop.addEventListener('click', closeHistoryDrawer);
     }
 
+    // Saved-invoices drawer keyboard handling: Esc closes the drawer only when
+    // no modal sits above it (modals own Esc via their own listener below),
+    // and Tab stays inside the drawer while it is the topmost surface.
+    document.addEventListener('keydown', (e) => {
+      const drawer = document.getElementById('historyDrawer');
+      if (!drawer || !drawer.classList.contains('open')) return;
+      const modalOpen = ['confirmModal', 'deleteConfirmModal', 'shareInvoiceModal'].some((id) => {
+        const modal = document.getElementById(id);
+        return modal && modal.style.display !== 'none' && modal.style.display !== '';
+      });
+      if (modalOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeHistoryDrawer();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(drawer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'))
+          .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
     const btnNewDrawer = document.getElementById('btnNewInvoiceFromDrawer');
     if (btnNewDrawer) {
       btnNewDrawer.addEventListener('click', () => {
@@ -2286,8 +2563,6 @@ ${sender}`;
     // History Drawer Filter Tabs
     document.querySelectorAll('.drawer-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
         activeHistoryFilter = tab.dataset.filter;
         renderHistoryDrawer();
       });
@@ -2486,6 +2761,20 @@ ${sender}`;
         border: 0; border-radius: 0; box-shadow: none; transform: none;
         background: #fff; color: #121a16; line-height: 1.45;
       }
+      .invoice-export.invoice-sheet.font-georgia { font-family: Georgia,'Times New Roman',serif; }
+      .invoice-export.invoice-sheet.font-palatino { font-family:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif; }
+      .invoice-export.invoice-sheet.font-mono { font-family:'JetBrains Mono',ui-monospace,Consolas,monospace; font-size:.96em; }
+      .invoice-export.invoice-sheet.table-minimal .items-table th { border-top: 0; background: transparent; }
+      .invoice-export.invoice-sheet.table-minimal .items-table td { border-bottom-color: rgba(12,18,16,.05); }
+      .invoice-export.invoice-sheet.table-zebra .items-table tr:nth-child(even) td { background: #f7f9f7; }
+      .invoice-export.invoice-sheet.table-grid .items-table th,
+      .invoice-export.invoice-sheet.table-grid .items-table td { border: 1px solid #e4e8e3; }
+      .invoice-export.invoice-sheet.table-grid .items-table th { background: #edf4ef; }
+      .invoice-export.invoice-sheet.density-compact { padding: 10px 8px 8px; }
+      .invoice-export.invoice-sheet.density-compact .items-table th,
+      .invoice-export.invoice-sheet.density-compact .items-table td { padding: 5px 6px; }
+      .invoice-export.invoice-sheet:not(.show-item-numbers) .col-num { display: none; }
+      .invoice-export.invoice-sheet .col-num { width: 26px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.7rem; color:#7a857e; border-bottom: 0; }
       .invoice-export.invoice-sheet > * { flex-shrink: 0; }
       .invoice-export.invoice-sheet .invoice-sheet-footer { margin-top: 22px; padding-top: 12px; }
       .invoice-export.invoice-sheet::before { border-radius: 0; height: 4px; }
@@ -3128,6 +3417,89 @@ ${sender}`;
         state.qrLink = e.target.value;
         renderQrCode();
         saveToStorage();
+      });
+    }
+
+    // ==========================================
+    // Style Sidebar (editor.html only)
+    // ==========================================
+    const sideSegs = Array.from(document.querySelectorAll('.eseg'));
+    const sideSwitches = Array.from(document.querySelectorAll('.eswitch[data-toggle]'));
+    const btnResetStyles = document.getElementById('btnResetStyles');
+    if (!sideSegs.length && !sideSwitches.length && !btnResetStyles) return;
+
+    const SEG_FIELDS = { layout: 'layout', font: 'font', table: 'tableStyle', density: 'density' };
+    const TOTAL_SWITCH_KEYS = ['showTax', 'showDiscount', 'showShipping', 'showAmountPaid'];
+
+    function applyStyleSegment(segEl, btn) {
+      const control = segEl.dataset.seg;
+      const field = SEG_FIELDS[control];
+      const value = btn.dataset.value;
+      if (!field || !value || state[field] === value) return;
+      state[field] = value;
+      if (field === 'layout') renderLayout();
+      renderSheetStyles();
+      syncEditorControls();
+      flashSheet();
+      saveToStorage();
+      trackEvent('editor_style_change', { control, value });
+    }
+
+    sideSegs.forEach((segEl) => {
+      const buttons = Array.from(segEl.querySelectorAll('button[data-value]'));
+      if (!buttons.length) return;
+
+      segEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-value]');
+        if (btn && segEl.contains(btn)) applyStyleSegment(segEl, btn);
+      });
+
+      segEl.addEventListener('keydown', (e) => {
+        const current = buttons.indexOf(document.activeElement);
+        if (current < 0) return;
+        let next = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (current + 1) % buttons.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (current - 1 + buttons.length) % buttons.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = buttons.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        buttons[next].focus();
+        applyStyleSegment(segEl, buttons[next]);
+      });
+    });
+
+    sideSwitches.forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const key = sw.dataset.toggle;
+        if (!(key in state)) return;
+        const on = key === 'showDueDate' ? state.showDueDate !== false : Boolean(state[key]);
+        state[key] = !on;
+        if (key === 'showItemNumbers') {
+          renderSheetStyles();
+        } else {
+          renderSectionVisibility();
+        }
+        if (TOTAL_SWITCH_KEYS.includes(key)) updateTotals();
+        syncEditorControls();
+        flashSheet();
+        saveToStorage();
+      });
+    });
+
+    if (btnResetStyles) {
+      btnResetStyles.addEventListener('click', () => {
+        state.font = DEFAULT_STATE.font;
+        state.tableStyle = DEFAULT_STATE.tableStyle;
+        state.density = DEFAULT_STATE.density;
+        state.layout = DEFAULT_STATE.layout;
+        state.showItemNumbers = DEFAULT_STATE.showItemNumbers;
+        renderLayout();
+        renderSheetStyles();
+        syncEditorControls();
+        flashSheet();
+        saveToStorage();
+        showToast('Styling reset', '✓');
       });
     }
   }

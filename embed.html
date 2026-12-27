@@ -57,6 +57,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="daybreak.css">
 
   <style>
     * {
@@ -350,7 +351,7 @@
             </div>
           </div>
           <div>
-            <a href="https://quickbillfree.com/?preset=uk-vat" target="_blank" rel="noopener" class="btn-create-invoice" id="vatBtnInvoice">
+            <a href="https://quickbillfree.com/editor.html?preset=uk-vat" target="_blank" rel="noopener" class="btn-create-invoice" id="vatBtnInvoice">
               ⚡ Create Free Invoice ➔
             </a>
           </div>
@@ -401,7 +402,7 @@
             </div>
           </div>
           <div>
-            <a href="https://quickbillfree.com/" target="_blank" rel="noopener" class="btn-create-invoice" style="background: #dc2626;">
+            <a href="https://quickbillfree.com/editor.html" target="_blank" rel="noopener" class="btn-create-invoice" style="background: #dc2626;">
               ⚡ Send Overdue Demand ➔
             </a>
           </div>
@@ -456,10 +457,10 @@
       document.getElementById('vatCurrencySymbol').textContent = currentVatSymbol;
       const code = select.options[select.selectedIndex].getAttribute('data-code');
       const btn = document.getElementById('vatBtnInvoice');
-      if (code === 'GBP') btn.href = 'https://quickbillfree.com/?preset=uk-vat';
-      else if (code === 'AUD') btn.href = 'https://quickbillfree.com/?preset=australia-gst';
-      else if (code === 'CAD') btn.href = 'https://quickbillfree.com/?preset=canada-gst';
-      else btn.href = 'https://quickbillfree.com/';
+      if (code === 'GBP') btn.href = 'https://quickbillfree.com/editor.html?preset=uk-vat';
+      else if (code === 'AUD') btn.href = 'https://quickbillfree.com/editor.html?preset=australia-gst';
+      else if (code === 'CAD') btn.href = 'https://quickbillfree.com/editor.html?preset=canada-gst';
+      else btn.href = 'https://quickbillfree.com/editor.html';
       calculateVat();
     }
 

@@ -52,6 +52,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="blog.css">
+  <link rel="stylesheet" href="daybreak.css">
 
   <style>
     .tracker-card {
@@ -299,7 +300,7 @@
       <div class="blog-nav-links">
         <a href="payment-reminder-generator.html" class="btn-nav-ghost">✉️ Reminder Generator</a>
         <a href="late-fee-calculator.html" class="btn-nav-ghost">⏳ Late Fee Calc</a>
-        <a href="./" class="btn-nav-primary">⚡ New Invoice</a>
+        <a href="editor.html" class="btn-nav-primary">⚡ New Invoice</a>
       </div>
     </div>
   </nav>
@@ -361,7 +362,7 @@
             ⬆️ Restore
             <input type="file" id="importBackupInput" accept="application/json,.json" style="display: none;">
           </label>
-          <a href="./?preset=blank" class="btn-tool btn-tool-primary">＋ New Invoice</a>
+          <a href="editor.html?preset=blank" class="btn-tool btn-tool-primary">＋ New Invoice</a>
         </div>
       </div>
 
@@ -387,7 +388,7 @@
         <h3>No matching invoices found in this browser</h3>
         <p style="margin-bottom: 16px;">Create an invoice in the editor and it will automatically appear here — or load sample records to preview the tracker.</p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-          <a href="./?preset=blank" class="btn-tool btn-tool-primary">⚡ Create First Invoice</a>
+          <a href="editor.html?preset=blank" class="btn-tool btn-tool-primary">⚡ Create First Invoice</a>
           <button type="button" id="btnLoadSamples" class="btn-tool">🧪 Load Sample Invoices</button>
         </div>
       </div>
@@ -418,7 +419,7 @@
         <h3>Ready to bill your next client?</h3>
         <p>Create, customize, and download a PDF invoice in seconds — zero signup required.</p>
       </div>
-      <a href="./?preset=blank" class="btn-cta-white">Create Free Invoice →</a>
+      <a href="editor.html?preset=blank" class="btn-cta-white">Create Free Invoice →</a>
     </div>
 
   </main>
@@ -600,7 +601,7 @@
 
       function openInEditor(dataObj) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
-        window.location.href = './';
+        window.location.href = 'editor.html';
       }
 
       document.getElementById('filterPills').addEventListener('click', (e) => {

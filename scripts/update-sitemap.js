@@ -21,10 +21,19 @@ function lastmodFor(loc) {
   try {
     date = execSync(`git log -1 --format=%cs -- "${file}"`, { cwd: ROOT, encoding: 'utf8' }).trim();
   } catch (e) { /* not a git checkout (e.g. CI without .git) */ }
+  if (!date) {
+    // staged but not committed yet: fall back to the file's own last-modified date
+    const stat = fs.statSync(path.join(ROOT, file), { throwIfNoEntry: false });
+    if (stat) {
+      const d = stat.mtime;
+      date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+  }
   return date || FALLBACK_DATE;
 }
 
 const hubPages = [
+  { loc: 'https://quickbillfree.com/editor.html', changefreq: 'monthly', priority: '0.9' },
   { loc: 'https://quickbillfree.com/best-free-invoice-generator.html', changefreq: 'weekly', priority: '0.85' },
   { loc: 'https://quickbillfree.com/freebillgenie-alternative.html', changefreq: 'monthly', priority: '0.7' },
   { loc: 'https://quickbillfree.com/changelog.html', changefreq: 'weekly', priority: '0.8' }

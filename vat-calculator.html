@@ -52,6 +52,7 @@
   <!-- Stylesheets -->
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="blog.css">
+  <link rel="stylesheet" href="daybreak.css">
 
   <style>
     .calc-card {
@@ -358,7 +359,7 @@
 
       <div class="blog-nav-links">
         <a href="uk-vat-invoice-generator.html" class="btn-nav-ghost">🇬🇧 UK VAT Invoices</a>
-        <a href="./" class="btn-nav-primary">⚡ Open Invoice Maker</a>
+        <a href="editor.html" class="btn-nav-primary">⚡ Open Invoice Maker</a>
       </div>
     </div>
   </nav>
@@ -458,7 +459,7 @@
           </div>
 
           <div>
-            <a href="./?preset=uk-vat" class="btn-calc-action" id="btnCreateInvoice">
+            <a href="editor.html?preset=uk-vat" class="btn-calc-action" id="btnCreateInvoice">
               ⚡ Create Invoice with these Totals ➔
             </a>
             <span style="display: block; text-align: center; color: #64748b; font-size: 0.8rem; margin-top: 8px;">Free PDF export • Zero signup required</span>
@@ -543,7 +544,7 @@
     <div class="blog-cta-banner">
       <h2 class="blog-cta-title">Need to Send a Professional VAT Invoice?</h2>
       <p class="blog-cta-desc">QuickBillFree is the fast, free, client-side invoice maker. Zero sign-up, instant PDF download.</p>
-      <a href="./?preset=uk-vat" class="btn-cta-white">⚡ Open Free UK VAT Invoice Maker</a>
+      <a href="editor.html?preset=uk-vat" class="btn-cta-white">⚡ Open Free UK VAT Invoice Maker</a>
     </div>
 
   </main>
@@ -636,7 +637,7 @@
 
       const btnInvoice = document.getElementById('btnCreateInvoice');
       if (btnInvoice) {
-        btnInvoice.href = `./?preset=${preset}&calcNet=${net.toFixed(2)}&calcRate=${rate}&currency=${code}&docType=TAX%20INVOICE`;
+        btnInvoice.href = `editor.html?preset=${preset}&calcNet=${net.toFixed(2)}&calcRate=${rate}&currency=${code}&docType=TAX%20INVOICE`;
       }
     }
 
