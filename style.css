@@ -2942,21 +2942,38 @@ body {
   }
 
   .invoice-sheet {
+    display: block !important;
     transform: none !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
-    padding: 14px 0 0 !important;
+    padding: 12px 0 0 !important;
     margin: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
     background: #ffffff !important;
     color: var(--inv-ink) !important;
     box-sizing: border-box !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .invoice-sheet .invoice-sheet-footer.is-hidden,
+  .invoice-sheet .invoice-sheet-footer:empty,
+  .invoice-sheet .invoice-sheet-footer[style*="display: none"],
+  .invoice-sheet .invoice-sheet-footer[style*="display:none"] {
+    display: none !important;
+  }
+
+  .invoice-sheet .invoice-sheet-footer {
+    margin-top: 18px !important;
+    padding-top: 10px !important;
+  }
+
+  .invoice-sheet .invoice-sheet-footer:last-child {
+    margin-bottom: 0 !important;
   }
 
   .invoice-sheet::before {

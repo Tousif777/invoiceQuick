@@ -1837,6 +1837,7 @@ ${sender}`;
     const btnToggleBadge = document.getElementById('btnToggleBadge');
     if (sheetFooter) {
       sheetFooter.style.display = state.showPoweredBy !== false ? 'flex' : 'none';
+      sheetFooter.classList.toggle('is-hidden', state.showPoweredBy === false);
       if (btnToggleBadge) {
         btnToggleBadge.textContent = state.showPoweredBy !== false ? '✕ Hide footer' : '➕ Show footer';
       }
@@ -2479,11 +2480,14 @@ ${sender}`;
     const exportStyles = document.createElement('style');
     exportStyles.textContent = `
       .invoice-export.invoice-sheet {
+        display: flex; flex-direction: column;
         width: 100%; max-width: none; min-width: 0;
-        padding: 16px 14px 12px; margin: 0; box-sizing: border-box;
+        padding: 16px 14px 10px; margin: 0; box-sizing: border-box;
         border: 0; border-radius: 0; box-shadow: none; transform: none;
         background: #fff; color: #121a16; line-height: 1.45;
       }
+      .invoice-export.invoice-sheet > * { flex-shrink: 0; }
+      .invoice-export.invoice-sheet .invoice-sheet-footer { margin-top: 22px; padding-top: 12px; }
       .invoice-export.invoice-sheet::before { border-radius: 0; height: 4px; }
       .invoice-export, .invoice-export * { animation: none !important; transition: none !important; }
       .invoice-export .sheet-top-row,
