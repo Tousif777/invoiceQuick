@@ -66,7 +66,7 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homepage.css?v=12">
+  <link rel="stylesheet" href="homepage.css?v=13">
 
   <!-- Schema.org JSON-LD Structured Data: WebApplication & FAQPage -->
   <script type="application/ld+json">
@@ -361,22 +361,19 @@
     <div class="home-hero">
       <canvas class="hero-nebula" aria-hidden="true"></canvas>
       <div class="hero-aurora" aria-hidden="true"></div>
+      <span class="hero-ghost" aria-hidden="true">INVOICE</span>
       <div class="home-hero-copy">
         <p class="home-kicker appear appear--pop" style="--d:0.2s">Free forever · no signup</p>
         <h1 id="home-heading">
-          <span class="hl-line appear appear--mask" style="--d:0.42s">Invoices that look</span>
-          <span class="hl-line appear appear--mask" style="--d:0.62s">like <em>you mean</em> business.</span>
+          <span class="hl-line appear appear--mask" style="--d:0.38s">Invoices that look</span>
+          <span class="hl-line appear appear--mask" style="--d:0.52s">like <em>you mean</em></span>
+          <span class="hl-line appear appear--mask" style="--d:0.66s">business.</span>
         </h1>
-        <p class="appear appear--soft" style="--d:0.82s">Create a free invoice online: add your logo, your client’s details and the work you did. Tax and deposits update as you type, then download a clean PDF — no account, nothing uploaded.</p>
+        <p class="appear appear--soft" style="--d:0.84s">Create a free invoice online: add your logo, your client’s details and the work you did. Tax and deposits update as you type, then download a clean PDF — no account, nothing uploaded.</p>
         <div class="home-actions">
-          <a class="home-start appear appear--btn" style="--d:0.96s" href="#invoice-editor">Start an invoice <span class="home-start-arrow" aria-hidden="true">→</span></a>
+          <a class="home-start appear appear--btn" style="--d:0.98s" href="#invoice-editor">Start an invoice <span class="home-start-arrow" aria-hidden="true">→</span></a>
           <a class="home-ghost appear appear--btn" style="--d:1.1s" href="#how-to-invoice">See how it works</a>
         </div>
-        <dl class="home-stats" aria-label="Invoice generator features">
-          <div class="home-stat appear appear--soft" style="--d:1.12s"><dt>PDF download</dt><dd>Watermark-free</dd></div>
-          <div class="home-stat appear appear--soft" style="--d:1.24s"><dt>Saved drafts</dt><dd>In your browser</dd></div>
-          <div class="home-stat appear appear--soft" style="--d:1.36s"><dt>Payment QR</dt><dd>Scan to pay</dd></div>
-        </dl>
       </div>
       <figure class="home-preview">
         <div class="home-preview-paper" id="heroPaper">
@@ -390,6 +387,11 @@
           <div class="home-preview-note"><span>Due in 14 days</span></div>
         </div>
       </figure>
+      <dl class="home-stats" aria-label="Invoice generator features">
+        <div class="home-stat appear appear--soft" style="--d:1.12s"><dt>PDF download</dt><dd>Watermark-free</dd></div>
+        <div class="home-stat appear appear--soft" style="--d:1.24s"><dt>Saved drafts</dt><dd>In your browser</dd></div>
+        <div class="home-stat appear appear--soft" style="--d:1.36s"><dt>Payment QR</dt><dd>Scan to pay</dd></div>
+      </dl>
     </div>
 
     <aside class="homepage-business-offer" aria-label="QuickBillFree Business">
@@ -766,14 +768,21 @@ Routing: 987654321</textarea>
   </main>
 
   <section class="container seo-section home-how-to print-hide" id="how-to-invoice" aria-labelledby="make-invoice-heading">
-    <h2 id="make-invoice-heading" class="seo-title">How to create an invoice online and download a PDF</h2>
-    <ol class="home-steps">
+    <div class="how-to-grid">
+      <div class="how-to-head">
+        <h2 id="make-invoice-heading" class="seo-title">How to create an invoice online and download a PDF</h2>
+        <p class="how-to-note">Three steps from a blank page to a client-ready PDF — no account, no upload.</p>
+      </div>
+      <div class="how-to-body">
+        <ol class="home-steps">
       <li><strong>Add your business and client.</strong> Replace the sample details and set the invoice number, dates and currency. Select <strong>Add Logo</strong> to upload a PNG, JPG or SVG. The logo appears on your downloaded PDF.</li>
       <li><strong>List the work or products.</strong> Enter quantities and rates, then add any tax, discount or deposit. Check the total and your payment instructions.</li>
       <li><strong>Download or print.</strong> Use Download PDF or Print. To export without QuickBillFree branding, select Hide footer on the invoice before downloading — no signup, no paywall.</li>
     </ol>
     <p>Your draft is stored in this browser, without an account or automatic cross-device sync. Download a copy before clearing browser data. Read <a href="blog/client-side-invoicing-privacy.html">how browser storage and invoice sharing work</a>.</p>
-    <div class="seo-cards-grid">
+      </div>
+    </div>
+    <div class="seo-cards-grid guide-rail">
       <div class="seo-card">
         <h3 class="seo-card-title"><a href="freelance-invoice-generator.html">Freelance invoice generator</a></h3>
         <p>Bill hours, fixed-price projects and milestones with editable examples.</p>
@@ -802,7 +811,7 @@ Routing: 987654321</textarea>
       <p class="seo-subtitle">Invoice essentials, payment terms, and ways to get paid faster.</p>
     </div>
 
-    <div class="seo-cards-grid">
+    <div class="seo-cards-grid guide-bento">
       
       <!-- Card 1: Essential Information -->
       <div class="seo-card modern-guide-card card-indigo">
@@ -991,7 +1000,11 @@ Routing: 987654321</textarea>
 
     <!-- FAQ Accordion -->
     <div class="faq-wrap" id="faq">
-      <h2 class="faq-title">Frequently Asked Questions</h2>
+      <div class="faq-aside">
+        <h2 class="faq-title">Frequently Asked Questions</h2>
+        <p class="faq-note">Straight answers on pricing, saving drafts, logos and currencies.</p>
+      </div>
+      <div class="faq-list">
 
       <details class="faq-item">
         <summary class="faq-summary">
@@ -1043,15 +1056,18 @@ Routing: 987654321</textarea>
         </div>
       </details>
 
+      </div>
     </div>
   </section>
 
   <!-- Share the Tool: Viral Referral Loop -->
   <section class="container home-share print-hide" aria-labelledby="home-share-heading">
     <div class="home-share-card">
-      <h2 id="home-share-heading">Share QuickBillFree</h2>
-      <p>Send the free invoice generator to a freelancer or small business.</p>
-      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+      <div class="home-share-copy">
+        <h2 id="home-share-heading">Share QuickBillFree</h2>
+        <p>Send the free invoice generator to a freelancer or small business.</p>
+      </div>
+      <div class="home-share-actions">
         <a href="https://twitter.com/intent/tweet?text=I%20just%20made%20a%20professional%20invoice%20in%20seconds%20with%20zero%20signup%20and%20no%20monthly%20fees.%20Free%20for%20freelancers.%0A%0A👉%20https%3A%2F%2Fquickbillfree.com%2F&via=QuickBillFree" target="_blank" rel="noopener" class="btn-social">𝕏 Twitter</a>
         <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social">LinkedIn</a>
         <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fquickbillfree.com%2F" target="_blank" rel="noopener" class="btn-social">Facebook</a>
@@ -1503,7 +1519,7 @@ Routing: 987654321</textarea>
       }
 
       var revealTargets = document.querySelectorAll(
-        '.homepage-business-offer, .home-editor-heading, .guide-header-wrap, .home-steps li, .seo-card, .home-featured-heading, .faq-item, .home-share-card'
+        '.homepage-business-offer, .home-editor-heading, .how-to-head, .home-steps li, .how-to-body > p, .guide-header-wrap, .seo-card, .home-featured-heading, .faq-aside, .faq-item, .home-share-card, .home-how-to > p'
       );
       if (revealTargets.length && 'IntersectionObserver' in window) {
         try {
