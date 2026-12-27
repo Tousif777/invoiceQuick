@@ -40,7 +40,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#141a17">
+  <meta name="theme-color" content="#050607">
   
   <!-- SEO Meta Tags -->
   <meta name="description" content="Make a free invoice online in your browser. Add your logo, line items, tax or a deposit, then download a clean PDF — no signup and no watermark.">
@@ -66,7 +66,7 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homepage.css?v=9">
+  <link rel="stylesheet" href="homepage.css?v=10">
 
   <!-- Schema.org JSON-LD Structured Data: WebApplication & FAQPage -->
   <script type="application/ld+json">
@@ -355,21 +355,29 @@
     </div>
   </header>
 
+  <div class="home-grain" aria-hidden="true"></div>
+
   <section class="container home-intro print-hide" aria-labelledby="home-heading">
     <div class="home-hero">
       <div class="home-hero-copy">
-        <p class="home-kicker">Free · no signup · no watermark</p>
-        <h1 id="home-heading">Free PDF invoice generator.</h1>
-        <p>Create a free invoice online: add your logo, your client’s details and the work you did. Tax and deposits update as you type, then download a clean PDF — no account, nothing uploaded.</p>
-        <a class="home-start" href="#invoice-editor">Start an invoice</a>
-        <ul class="home-benefits" aria-label="Invoice generator features">
-          <li>PDF download</li>
-          <li>Drafts saved in your browser</li>
-          <li>Payment QR codes</li>
-        </ul>
+        <p class="home-kicker appear appear--pop" style="--d:0.2s">Free forever · no signup</p>
+        <h1 id="home-heading">
+          <span class="hl-line appear appear--mask" style="--d:0.42s">Invoices that look</span>
+          <span class="hl-line appear appear--mask" style="--d:0.62s">like <em>you mean</em> business.</span>
+        </h1>
+        <p class="appear appear--soft" style="--d:0.82s">Create a free invoice online: add your logo, your client’s details and the work you did. Tax and deposits update as you type, then download a clean PDF — no account, nothing uploaded.</p>
+        <div class="home-actions">
+          <a class="home-start appear appear--btn" style="--d:0.96s" href="#invoice-editor">Start an invoice <span class="home-start-arrow" aria-hidden="true">→</span></a>
+          <a class="home-ghost appear appear--btn" style="--d:1.1s" href="#how-to-invoice">See how it works</a>
+        </div>
+        <dl class="home-stats" aria-label="Invoice generator features">
+          <div class="home-stat appear appear--soft" style="--d:1.12s"><dt>PDF download</dt><dd>Watermark-free</dd></div>
+          <div class="home-stat appear appear--soft" style="--d:1.24s"><dt>Saved drafts</dt><dd>In your browser</dd></div>
+          <div class="home-stat appear appear--soft" style="--d:1.36s"><dt>Payment QR</dt><dd>Scan to pay</dd></div>
+        </dl>
       </div>
       <figure class="home-preview">
-        <div class="home-preview-paper">
+        <div class="home-preview-paper" id="heroPaper">
           <span class="home-preview-stamp" aria-hidden="true">Paid</span>
           <div class="home-preview-head"><strong>Studio North</strong><span>Invoice 0042</span></div>
           <dl class="home-preview-items">
@@ -1244,8 +1252,46 @@ Routing: 987654321</textarea>
   <!-- Core Script (html2pdf is loaded on demand by invoice.js on first PDF download) -->
   <script defer src="js/qrcode-generator.js"></script>
   <script defer src="js/invoice.js?v=11"></script>
-  <!-- PWA Service Worker Registration -->
+  <!-- Entrance fail-safe + hero paper tilt -->
   <script>
+    (function () {
+      var drops = document.querySelectorAll('.appear, .home-preview-paper');
+      function settle(el) { el.classList.add('is-in'); }
+      function settleAll() { drops.forEach(settle); }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        settleAll();
+        return;
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          var animating = drops.length && Array.prototype.some.call(drops, function (el) {
+            return el.getAnimations && el.getAnimations({ subtree: true }).some(function (a) {
+              return a.playState === 'running' || a.playState === 'pending';
+            });
+          });
+          if (!animating) settleAll();
+        });
+      });
+      setTimeout(settleAll, 2000);
+      window.addEventListener('load', function () { setTimeout(settleAll, 1400); });
+
+      var paper = document.getElementById('heroPaper');
+      if (paper && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        var hero = paper.closest('.home-hero');
+        hero.addEventListener('pointermove', function (e) {
+          var r = hero.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          paper.style.setProperty('--tilt-y', (x * 5).toFixed(2) + 'deg');
+          paper.style.setProperty('--tilt-x', (-y * 4).toFixed(2) + 'deg');
+        });
+        hero.addEventListener('pointerleave', function () {
+          paper.style.setProperty('--tilt-y', '0deg');
+          paper.style.setProperty('--tilt-x', '0deg');
+        });
+      }
+    })();
+
     document.querySelector('.home-start').addEventListener('click', (event) => {
       if (!window.location.hash.startsWith('#inv=')) return;
       event.preventDefault();
@@ -1260,7 +1306,6 @@ Routing: 987654321</textarea>
       });
     }
   </script>
-
   <!-- Copy tool link for social sharing -->
   <script>
     (function () {

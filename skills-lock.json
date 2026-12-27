@@ -28,6 +28,14 @@
       "source": "atlan-oss/search-seo-skills",
       "sourceType": "github"
     },
+    "cinematic-scroll-websites": {
+      "commit": "4640d533afb890373df94e8e8f7f39c62174ecd7",
+      "computedHash": "bc0684e55cb8837117fddf4e4de8b590b6debaa0f0771672c5d729d063f896fa",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/cinematic-scroll-websites/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
+      "sourceType": "github"
+    },
     "content-decay-and-refresh": {
       "commit": "5a1f0842daca66390883a5b9d944ed21b3c8d0e5",
       "computedHash": "d2f3c68007a98f31a2deaffe323ae46c2bcab763916c2ea5e60bfcd11943abb6",
@@ -117,6 +125,14 @@
       "computedHash": "482c94dfcb5576eaf273949fdc974450ce455b0258b3c9158950f870faa4896d",
       "skillPath": "skills/migration-outage-and-decay/SKILL.md",
       "source": "atlan-oss/search-seo-skills",
+      "sourceType": "github"
+    },
+    "motionsites-web-builder": {
+      "commit": "4640d533afb890373df94e8e8f7f39c62174ecd7",
+      "computedHash": "7759cc6f3981043cf49572ef18df380fe9217d7cbe33b248996c2ab4db720efb",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/motionsites-web-builder/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
       "sourceType": "github"
     },
     "new-site-launch-tracking": {
@@ -222,6 +238,14 @@
       "computedHash": "6061f049d03e6670a694211cde1f57771d062210681b3bf6bd112187b338d1f3",
       "skillPath": "skills/url-inspection-triage/SKILL.md",
       "source": "atlan-oss/search-seo-skills",
+      "sourceType": "github"
+    },
+    "walk-in": {
+      "commit": "4640d533afb890373df94e8e8f7f39c62174ecd7",
+      "computedHash": "91979d76aa63669e1a97b747c5078c0a49655d601471983746ced75c10ef38a7",
+      "installMode": "copy",
+      "skillPath": "plugins/motionsites-web-builder/skills/walk-in/SKILL.md",
+      "source": "Motionsites-AI/claude-skill",
       "sourceType": "github"
     },
     "year-over-year-and-seasonality": {
