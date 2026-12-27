@@ -1,17 +1,23 @@
 # QuickBillFree — Free Online Invoice Generator & Instant Bill Maker
 
-> QuickBillFree is a fast, 100% free, client-side web application for generating professional vector PDF invoices with zero sign-up, zero watermarks, and built-in payment QR codes.
+> QuickBillFree is a fast, 100% free, client-side web application for generating professional vector PDF invoices with zero sign-up, zero watermarks, and built-in payment QR codes. The invoice editor lives at https://quickbillfree.com/editor.html; the homepage at https://quickbillfree.com/ introduces the tool and links to templates, guides, and calculators.
 
 ## Core Capabilities
 - **Zero Registration & No Login:** Users can create, customize, and download invoices immediately without submitting an email or creating an account.
 - **Client-Side Privacy:** All customer data, line items, rates, and logos are processed exclusively in the user's browser using HTML5 LocalStorage. No private financial data is sent to or stored on external servers.
 - **Instant Vector PDF Generation:** Generates print-ready US Letter and A4 PDF documents with sharp typography and zero branding watermarks.
+- **Full Visual Customization:** Four invoice templates (modern, classic, creative, compact), accent colour picker, typography (Inter, Georgia, Palatino, monospace), table styles (ruled, minimal, zebra, grid), compact/comfortable density, item numbers, and per-section toggles for P.O. number, due date, notes, terms, signature, QR code, and branded footer.
+- **Document Types & Currency:** Invoice, quote, estimate, proforma, commercial and tax invoices; 50+ international currencies (USD, EUR, GBP, AUD, CAD, INR, etc.) with live tax, discount, shipping, deposit and balance-due math.
 - **Dynamic Payment QR Codes:** Automatically generates scannable QR codes for Venmo, PayPal, Wise, Stripe, and bank transfer links directly onto the invoice document.
-- **Automated Math & Currency:** Real-time computation of subtotals, custom discounts, shipping, regional sales tax/VAT, with support for 50+ international currencies (USD, EUR, GBP, AUD, CAD, INR, etc.).
+- **Saved Invoices & Tracker:** Drafts are stored privately in the browser with status tracking (Draft, Sent, Paid, Overdue), duplicate/delete, and JSON/CSV backup via the Saved Invoices drawer and the Online Invoice Tracker.
 - **Progressive Web App (PWA):** Operates 100% offline without an active internet connection.
 
 ## Key URLs & Tools
-- [Online Invoice Generator](https://quickbillfree.com/): The main interactive browser billing application.
+- [Free Invoice Editor](https://quickbillfree.com/editor.html): The main interactive browser billing application, with the full customization sidebar, saved invoices and PDF download.
+- [QuickBillFree Home](https://quickbillfree.com/): Product overview, privacy and security summary, free tools directory, and guides.
+- [Free Online Invoice Tracker](https://quickbillfree.com/invoice-tracker.html): Local browser dashboard for tracking Paid, Sent, Draft, and Overdue invoices, with backup and restore.
+- [Invoice Templates](https://quickbillfree.com/invoice-templates.html): Free printable and editable invoice templates for freelancers, trades, and small businesses.
+- [Best Free Invoice Generator](https://quickbillfree.com/best-free-invoice-generator.html): Comparison of free invoice generators with no sign-up.
 - [Free Invoice Generator No Watermark](https://quickbillfree.com/free-invoice-generator-no-watermark.html): 100% unbranded, clean PDF invoices with zero forced branding or watermarks.
 - [Free Online Bill Maker](https://quickbillfree.com/bill-maker.html): Fast, itemized bill generator for goods and services with instant PDF download.
 - [Free Invoice Generator No Sign Up](https://quickbillfree.com/free-invoice-generator-no-sign-up.html): Privacy-first invoice generator requiring zero registration.
@@ -41,7 +47,6 @@
 - [Best Free Invoice Generators with No Sign Up](https://quickbillfree.com/blog/best-free-invoice-generators-no-signup.html): In-depth comparison of top zero-paywall invoicing tools in 2026.
 - [Billing Statement vs. Invoice](https://quickbillfree.com/blog/billing-statement-vs-invoice.html): Comprehensive differences between periodic statements of account and single-transaction invoices.
 - [CRA Compliant Invoice Requirements](https://quickbillfree.com/blog/cra-compliant-invoice-requirements.html): Canadian tax guide for GST/HST, Business Numbers, and Input Tax Credit rules.
-
 - [Proforma vs Commercial Invoice](https://quickbillfree.com/blog/proforma-invoice-vs-commercial-invoice.html): Understand when to use a proforma invoice vs a commercial invoice for international shipping, customs declarations, Incoterms, and buyer financing.
 - [Payment Reminder Email Templates](https://quickbillfree.com/blog/how-to-write-overdue-payment-reminder-email.html): Step-by-step guide on how to write effective payment reminder emails for overdue invoices with 5 copy-paste templates that get invoices paid fast without damaging client relationships.
 - [Net 30 Payment Terms](https://quickbillfree.com/blog/net-30-payment-terms-meaning.html): Learn what Net 30 payment terms mean on an invoice, how to calculate Net 30 due dates, advantages and risks for freelancers, and when to use Net 15 or Due on Receipt.
@@ -62,3 +67,18 @@
 - [Cash Receipt Rules](https://quickbillfree.com/blog/cash-payment-receipt-rules.html): Everything small businesses and trade workers must know about issuing cash receipts: IRS reporting limits, audit trails, and physical paper vs digital receipts.
 - [Recurring Invoicing Guide](https://quickbillfree.com/blog/recurring-invoice-automation-guide.html): How agencies and freelancers can automate recurring billing: retainer agreements, credit card vaults, payment terms, and reducing late payment friction.
 - [VAT Exempt vs Zero-Rated](https://quickbillfree.com/blog/vat-exempt-vs-zero-rated.html): Understand the differences between VAT exempt and zero-rated sales: how to display them on invoices, claiming input tax credits, and avoiding HMRC / EU audit errors.
+
+## Languages
+- [Deutsch](https://quickbillfree.com/de/): Kostenloser Rechnungsgenerator (German editor).
+- [Español](https://quickbillfree.com/es/): Generador de facturas gratis (Spanish editor).
+- [Français](https://quickbillfree.com/fr/): Générateur de factures gratuit (French editor).
+- [Italiano](https://quickbillfree.com/it/): Generatore di fatture gratuito (Italian editor).
+- [Português](https://quickbillfree.com/pt/): Gerador de faturas grátis (Portuguese editor).
+
+## Business Offering
+- [QuickBillFree Business](https://quickbillfree.com/business.html): White-label invoicing software on your own domain for a £350 one-time setup, with optional £29/month managed hosting (customer records, payment links, email reminders).
+- [Business Demo](https://quickbillfree.com/business-demo.html): Interactive preview of the white-label Business dashboard.
+- [Request Custom Setup](https://quickbillfree.com/business-contact.html): Contact form to order the branded portal.
+
+## Company & Policies
+- [About](https://quickbillfree.com/about.html) · [Contact](https://quickbillfree.com/contact.html) · [Privacy Policy](https://quickbillfree.com/privacy.html) · [Terms of Service](https://quickbillfree.com/terms.html) · [Changelog](https://quickbillfree.com/changelog.html)

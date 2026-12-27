@@ -3,7 +3,7 @@
 > **Site URL:** [https://quickbillfree.com/](https://quickbillfree.com/)  
 > **Repository:** [github.com/Tousif777/invoiceQuick](https://github.com/Tousif777/invoiceQuick)  
 > **Hosting:** GitHub Pages (Custom Domain with automated SSL)  
-> **Last Updated:** 2026-11-15  
+> **Last Updated:** 2026-12-28  
 > **Status:** Production Live • Fully Optimized for Page 1 Rankings & Traffic Growth
 
 ---
@@ -53,7 +53,8 @@ All 80 URLs are declared in `sitemap.xml`, indexed via IndexNow, and mirrored on
 
 | Tool Name | File Path | Key Features |
 | :--- | :--- | :--- |
-| **QuickBillFree Main Engine** | [`index.html`](index.html) | Multi-currency, auto-tax, discounts, QR codes, canvas digital signatures, local invoice history drawer. |
+| **QuickBillFree Invoice Editor** | [`editor.html`](editor.html) | Main engine: multi-currency, auto-tax, discounts, shipping, deposit, QR codes, digital signature, local invoice history drawer, plus the full customization sidebar (template, accent colour, typography, table style, density, document type, sections). |
+| **QuickBillFree Homepage** | [`index.html`](index.html) | Marketing page: product story, free tools directory, guides, FAQ and CTA to `editor.html`. Legacy `#inv=` / `?preset=` links redirect to the editor. |
 | **Free Online Bill Maker** | [`bill-maker.html`](bill-maker.html) | **Page 1 Optimized (Pos 17)** • Instant itemized bills, Featured Snippet comparison table, zero watermark. |
 | **Free Online Receipt Maker** | [`receipt-maker.html`](receipt-maker.html) | Cash, Card, ACH, Venmo, Zelle receipts with legal audit compliance checklist and printable proofs. |
 | **Instant Quote & Estimate Maker** | [`quote-maker.html`](quote-maker.html) | Trade estimates, scope of work, validity terms, and 1-click conversion to live invoice. |
@@ -174,6 +175,7 @@ See the [backlink campaign records](backlink-work/README.md) for dated observati
 * **IndexNow Broadcasting:** Automated via `scripts/ping-indexnow.js` using verified key `29a8f4c1e6b34d7a8e52c93b1d4e0a7f.txt`.
 * **RSS Syndication Feed:** Located at [`feed.xml`](feed.xml) for automatic zero-login web aggregator crawling.
 * **AI Engine Discovery:** Optimized for ChatGPT Search, Copilot, and Gemini Search via [`llms.txt`](llms.txt).
+* **On-Page SEO Audit:** `node scripts/audit-seo.js` checks all 283 HTML pages for title/description limits, duplicates, social tags, canonical/OG parity, JSON-LD coverage, missing image `alt`, legacy `theme-color`, `hreflang` targets and `llms.txt` links. Run the project `seo` skill (`.agents/skills/seo/SKILL.md`) for the full rule set.
 * **AdSense Monetization:** Auto-ads enabled across all 80 pages via publisher ID `ca-pub-7599767103475954`.
 * **Google Consent Mode v2:** Embedded in all pages to preserve 100% ad inventory value across EEA and European visitors.
 
