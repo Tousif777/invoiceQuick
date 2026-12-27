@@ -40,7 +40,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#050607">
+  <meta name="theme-color" content="#f3f5f1">
   
   <!-- SEO Meta Tags -->
   <meta name="description" content="Make a free invoice online in your browser. Add your logo, line items, tax or a deposit, then download a clean PDF — no signup and no watermark.">
@@ -62,11 +62,11 @@
   <!-- Google Fonts: Inter for the invoice sheet, Bricolage/Instrument for the page chrome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="homepage.css?v=11">
+  <link rel="stylesheet" href="homepage.css?v=12">
 
   <!-- Schema.org JSON-LD Structured Data: WebApplication & FAQPage -->
   <script type="application/ld+json">
@@ -400,6 +400,34 @@
       <a href="business.html">Explore business setup · from £350</a>
     </aside>
   </section>
+
+  <!-- Moving promise ticker (decorative; paused for reduced motion) -->
+  <div class="home-ticker print-hide" aria-hidden="true">
+    <div class="home-ticker-track">
+      <div class="home-ticker-group">
+        <span>Free forever</span><i>✦</i>
+        <span>No signup</span><i>✦</i>
+        <span>No watermark</span><i>✦</i>
+        <span>Client-side PDF</span><i>✦</i>
+        <span>40+ currencies</span><i>✦</i>
+        <span>Payment QR</span><i>✦</i>
+        <span>Auto-saved drafts</span><i>✦</i>
+        <span>Logo upload</span><i>✦</i>
+        <span>Tax &amp; discounts</span><i>✦</i>
+      </div>
+      <div class="home-ticker-group">
+        <span>Free forever</span><i>✦</i>
+        <span>No signup</span><i>✦</i>
+        <span>No watermark</span><i>✦</i>
+        <span>Client-side PDF</span><i>✦</i>
+        <span>40+ currencies</span><i>✦</i>
+        <span>Payment QR</span><i>✦</i>
+        <span>Auto-saved drafts</span><i>✦</i>
+        <span>Logo upload</span><i>✦</i>
+        <span>Tax &amp; discounts</span><i>✦</i>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Invoice Paper Canvas -->
   <main class="container invoice-sheet-wrapper" id="invoice-editor" aria-labelledby="editor-heading" tabindex="-1">
@@ -1254,7 +1282,7 @@ Routing: 987654321</textarea>
   <!-- Core Script (html2pdf is loaded on demand by invoice.js on first PDF download) -->
   <script defer src="js/qrcode-generator.js"></script>
   <script defer src="js/invoice.js?v=11"></script>
-  <!-- Hero nebula shader (WebGL, with CSS aurora fallback) -->
+  <!-- Hero fluted-glass shader (WebGL, with CSS aurora fallback) -->
   <script>
     (function () {
       var hero = document.querySelector('.home-hero');
@@ -1271,9 +1299,8 @@ Routing: 987654321</textarea>
         'uniform vec2  uRes;',
         'uniform float uTime;',
         'uniform vec2  uPointer;',
-        'uniform vec3  uBase;',
-        'uniform vec3  uMist;',
-        'uniform vec3  uMint;',
+        'uniform vec3  uColA, uColB, uAccent;',
+        'uniform float uFlutes, uAngle, uRefract, uAberr, uHighlight, uGrain;',
         'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
         'float noise(vec2 p){',
         '  vec2 i = floor(p), f = fract(p);',
@@ -1286,24 +1313,38 @@ Routing: 987654321</textarea>
         '  for (int i = 0; i < 4; i++){ v += a * noise(p); p *= 2.0; a *= 0.5; }',
         '  return v;',
         '}',
+        'vec3 scene(vec2 uv){',
+        '  float aspect = uRes.x / uRes.y;',
+        '  vec2 p = vec2(uv.x * aspect, uv.y);',
+        '  float t = uTime * 0.06;',
+        '  vec2 c = p - vec2(0.5 * aspect, 0.5);',
+        '  float r = length(c);',
+        '  float ang = atan(c.y, c.x) + r * 1.7 - t;',
+        '  vec2 q = vec2(cos(ang), sin(ang)) * r;',
+        '  float s = fbm(q * 2.5 + vec2(t, -t));',
+        '  vec3 col = mix(uColA, uColB, smoothstep(0.3, 0.7, s));',
+        '  vec2 m = vec2(uPointer.x * aspect, uPointer.y);',
+        '  float d = length(p - m) + 0.12 * (fbm(p * 3.0 + t * 3.0) - 0.5);',
+        '  float blob = 1.0 - smoothstep(0.0, 0.34, d);',
+        '  return mix(col, uAccent, blob);',
+        '}',
         'void main(){',
         '  vec2 uv = gl_FragCoord.xy / uRes;',
         '  float aspect = uRes.x / uRes.y;',
-        '  vec2 p = vec2(uv.x * aspect, uv.y);',
-        '  float t = uTime * 0.05;',
-        '  vec2 c = p - vec2(0.62 * aspect, 0.28);',
-        '  float r = length(c);',
-        '  float ang = atan(c.y, c.x) + r * 1.1 - t * 0.6;',
-        '  vec2 q = vec2(cos(ang), sin(ang)) * r;',
-        '  float s = fbm(q * 2.2 + vec2(t, -t * 0.7));',
-        '  vec3 col = mix(uBase, uMist, smoothstep(0.25, 0.85, s) * 0.5);',
-        '  vec2 m = vec2(uPointer.x * aspect, uPointer.y);',
-        '  float d = length(p - m) + 0.16 * (fbm(p * 2.6 + t * 2.4) - 0.5);',
-        '  float blob = 1.0 - smoothstep(0.0, 0.5, d);',
-        '  col += uMint * blob * 0.55;',
-        '  float halo = 1.0 - smoothstep(0.0, 0.95, length(p - vec2(0.75 * aspect, 0.85)));',
-        '  col += uMint * halo * 0.10;',
-        '  col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * 0.02;',
+        '  vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);',
+        '  float ca = cos(uAngle), sa = sin(uAngle);',
+        '  float across = ca * p.x - sa * p.y;',
+        '  float bend = fract(across * uFlutes) * 2.0 - 1.0;',
+        '  vec2 dir = vec2(ca, -sa);',
+        '  vec2 off = dir * bend * uRefract; off.x /= aspect;',
+        '  vec2 ab = dir * uAberr; ab.x /= aspect;',
+        '  vec3 col;',
+        '  col.r = scene(uv + off + ab).r;',
+        '  col.g = scene(uv + off).g;',
+        '  col.b = scene(uv + off - ab).b;',
+        '  col *= 1.0 - 0.06 * bend * bend;',
+        '  col += uHighlight * pow(max(0.0, 1.0 - abs(bend)), 6.0);',
+        '  col += (hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) * uGrain;',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
       ].join('\n');
@@ -1343,13 +1384,19 @@ Routing: 987654321</textarea>
         return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
       }
       var U = function (name) { return gl.getUniformLocation(prog, name); };
-      gl.uniform3fv(U('uBase'), rgb('#060807'));
-      gl.uniform3fv(U('uMist'), rgb('#18201c'));
-      gl.uniform3fv(U('uMint'), rgb('#5f9e80'));
+      gl.uniform3fv(U('uColA'), rgb('#ffffff'));
+      gl.uniform3fv(U('uColB'), rgb('#e9efeb'));
+      gl.uniform3fv(U('uAccent'), rgb('#b5e4cd'));
+      gl.uniform1f(U('uFlutes'), 7);
+      gl.uniform1f(U('uAngle'), 31 * Math.PI / 180);
+      gl.uniform1f(U('uRefract'), 0.028);
+      gl.uniform1f(U('uAberr'), 0.0025);
+      gl.uniform1f(U('uHighlight'), 0.07);
+      gl.uniform1f(U('uGrain'), 0.015);
 
       var uRes = U('uRes'), uTime = U('uTime'), uPointer = U('uPointer');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var px = 0.74, py = 0.3, tx = px, ty = py, visible = false, raf = 0;
+      var px = 0.72, py = 0.35, tx = px, ty = py, visible = false, raf = 0;
 
       function resize() {
         var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -1360,8 +1407,8 @@ Routing: 987654321</textarea>
       }
 
       function draw(t) {
-        px += (tx - px) * 0.035;
-        py += (ty - py) * 0.035;
+        px += (tx - px) * 0.04;
+        py += (ty - py) * 0.04;
         gl.uniform1f(uTime, t / 1000);
         gl.uniform2f(uPointer, px, py);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1394,16 +1441,21 @@ Routing: 987654321</textarea>
       else { raf = requestAnimationFrame(loop); }
     })();
   </script>
-  <!-- Entrance fail-safe + hero paper tilt -->
+  <!-- Entrance fail-safe, magnetic buttons, hero paper tilt, scroll reveals -->
   <script>
     (function () {
-      var drops = document.querySelectorAll('.appear, .home-preview-paper');
+      var drops = document.querySelectorAll('.appear');
       function settle(el) { el.classList.add('is-in'); }
       function settleAll() { drops.forEach(settle); }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
         settleAll();
         return;
       }
+
+      drops.forEach(function (el) {
+        el.addEventListener('animationend', function () { settle(el); }, { once: true });
+      });
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           var animating = drops.length && Array.prototype.some.call(drops, function (el) {
@@ -1414,11 +1466,12 @@ Routing: 987654321</textarea>
           if (!animating) settleAll();
         });
       });
-      setTimeout(settleAll, 2000);
+      setTimeout(settleAll, 2200);
       window.addEventListener('load', function () { setTimeout(settleAll, 1400); });
 
+      var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       var paper = document.getElementById('heroPaper');
-      if (paper && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      if (paper && fine) {
         var hero = paper.closest('.home-hero');
         hero.addEventListener('pointermove', function (e) {
           var r = hero.getBoundingClientRect();
@@ -1431,6 +1484,50 @@ Routing: 987654321</textarea>
           paper.style.setProperty('--tilt-y', '0deg');
           paper.style.setProperty('--tilt-x', '0deg');
         });
+      }
+
+      if (fine) {
+        document.querySelectorAll('.home-start, .home-ghost').forEach(function (btn) {
+          btn.addEventListener('pointermove', function (e) {
+            var r = btn.getBoundingClientRect();
+            var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+            var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+            btn.style.setProperty('--mag-x', (dx * 10).toFixed(2) + 'px');
+            btn.style.setProperty('--mag-y', (dy * 6).toFixed(2) + 'px');
+          });
+          btn.addEventListener('pointerleave', function () {
+            btn.style.setProperty('--mag-x', '0px');
+            btn.style.setProperty('--mag-y', '0px');
+          });
+        });
+      }
+
+      var revealTargets = document.querySelectorAll(
+        '.homepage-business-offer, .home-editor-heading, .guide-header-wrap, .home-steps li, .seo-card, .home-featured-heading, .faq-item, .home-share-card'
+      );
+      if (revealTargets.length && 'IntersectionObserver' in window) {
+        try {
+          document.documentElement.classList.add('has-reveal');
+          revealTargets.forEach(function (el) { el.setAttribute('data-reveal', ''); });
+          revealTargets.forEach(function (el) {
+            var peers = el.parentElement ? el.parentElement.querySelectorAll('[data-reveal]') : [el];
+            var idx = Array.prototype.indexOf.call(peers, el);
+            el.style.setProperty('--rd', (Math.min(idx < 0 ? 0 : idx, 5) * 0.075).toFixed(3) + 's');
+          });
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var el = entry.target;
+              io.unobserve(el);
+              el.classList.add('is-revealed');
+              setTimeout(function () { el.removeAttribute('data-reveal'); }, 1300);
+            });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+          revealTargets.forEach(function (el) { io.observe(el); });
+        } catch (err) {
+          document.documentElement.classList.remove('has-reveal');
+          revealTargets.forEach(function (el) { el.removeAttribute('data-reveal'); });
+        }
       }
     })();
 

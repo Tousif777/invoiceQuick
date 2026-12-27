@@ -1,29 +1,31 @@
 /* ==========================================================================
-   QuickBillFree — homepage theme "Midnight Ledger"
-   Dark premium chrome built from the MotionSites Agent Wave reference:
-   one accent (mint), liquid-glass surfaces, grain, masked-line display type
-   with an italic serif accent word. The white invoice sheet stays the
-   product object. All editor hooks (IDs/classes) unchanged.
+   QuickBillFree — homepage theme "Daybreak Ledger"
+   Light paper-white chrome built with the MotionSites web-builder rules:
+   one accent (deep emerald), liquid glass, grain, masked-line display type
+   with an italic serif accent word, fluted-glass shader hero, floating
+   invoice paper, scroll reveals and a moving ticker. All editor hooks
+   (IDs/classes) unchanged.
    ========================================================================== */
 
-/* First rule: never flash the old light page. */
-html, body { background: #050607; }
+/* First rule: paint the light page immediately so there is no dark flash. */
+html, body { background: #f3f5f1; }
 
 .invoice-home {
   --home-container-width: 1180px;
   --home-gutter: clamp(16px, 3vw, 28px);
 
-  --bg: #050607;
-  --panel: #0c0e0d;
-  --panel-2: #101312;
-  --ink: #f2f4f1;
-  --ink-2: #c2c8c2;
-  --ink-3: #99a09a;
-  --hairline: rgba(255, 255, 255, 0.14);
-  --hairline-soft: rgba(255, 255, 255, 0.08);
-  --mint: #8fd6b4;
-  --mint-deep: #6fc4a0;
-  --mint-glow: rgba(143, 214, 180, 0.16);
+  --bg: #f3f5f1;
+  --panel: #ffffff;
+  --panel-2: #f8f9f6;
+  --ink: #0c1210;
+  --ink-2: #3a443d;
+  --ink-3: #5c675f;
+  --hairline: rgba(12, 18, 16, 0.16);
+  --hairline-soft: rgba(12, 18, 16, 0.08);
+  --mint: #0b6b4b;
+  --mint-deep: #07513a;
+  --mint-bright: #58c79c;
+  --mint-glow: rgba(11, 107, 75, 0.10);
 
   /* The paper object keeps its own palette */
   --sheet: #ffffff;
@@ -58,17 +60,17 @@ html, body { background: #050607; }
 
 .invoice-home ::selection {
   background: var(--mint);
-  color: #06110c;
+  color: #ffffff;
 }
 
-/* Film grain unifies the dark chrome and kills banding. */
+/* Paper grain unifies the light chrome and kills gradient banding. */
 .invoice-home .home-grain {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.55;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media print {
@@ -76,14 +78,14 @@ html, body { background: #050607; }
 }
 
 /* --------------------------------------------------------------------------
-   App header — quiet dark glass toolbar
+   App header — quiet light glass toolbar
    -------------------------------------------------------------------------- */
 
 @media screen {
   .invoice-home .app-header {
-    background: rgba(5, 6, 7, 0.72);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background: rgba(243, 245, 241, 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+    backdrop-filter: blur(16px) saturate(1.1);
     border-bottom: 1px solid var(--hairline-soft);
     box-shadow: none;
   }
@@ -165,23 +167,24 @@ html, body { background: #050607; }
     color: var(--ink-2);
     background: transparent;
     border: 1px solid transparent;
-    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .invoice-home .btn-ghost:hover {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.07);
+    background: rgba(12, 18, 16, 0.06);
   }
 
   .invoice-home .btn-secondary {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.72);
     border-color: var(--hairline-soft);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .invoice-home .btn-secondary:hover {
     border-color: var(--hairline);
-    background: rgba(255, 255, 255, 0.09);
+    background: #ffffff;
   }
 
   .invoice-home .badge-count {
@@ -201,26 +204,26 @@ html, body { background: #050607; }
     height: 40px;
     margin: 0 !important;
     padding: 0 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #e9ecef 55%, #d6dbd7 100%);
-    color: #101410 !important;
-    border: 1px solid #ffffff;
+    background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+    color: #ffffff !important;
+    border: 1px solid #0c1210;
     border-radius: 999px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 10px rgba(226, 240, 232, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 22px -14px rgba(12, 18, 16, 0.55);
     transform: none;
     font-size: 0.82rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    transition: box-shadow 0.35s ease, filter 0.35s ease;
+    transition: box-shadow 0.35s ease, filter 0.35s ease, transform 0.25s var(--ease-out);
   }
 
   .invoice-home #btnDownloadPdf:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #f2f5f3 50%, #dee5e0 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(186, 226, 205, 0.28), 0 4px 14px rgba(226, 240, 232, 0.14);
+    background: linear-gradient(180deg, #222e27 0%, #101815 55%, #080d0a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 24px rgba(88, 199, 156, 0.28), 0 12px 26px -14px rgba(12, 18, 16, 0.5);
   }
 
   .invoice-home #btnDownloadPdf:active {
     filter: brightness(0.96);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transform: scale(0.97);
   }
 
   .invoice-home #btnDownloadPdf::after { content: none; }
@@ -234,10 +237,10 @@ html, body { background: #050607; }
     width: 100%;
     min-width: 0;
     padding: 5px 7px;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgba(255, 255, 255, 0.68);
     border: 1px solid var(--hairline-soft);
     border-radius: 10px;
-    box-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .invoice-home .header-nav-tools select {
@@ -255,15 +258,15 @@ html, body { background: #050607; }
   }
 
   .invoice-home .select-clean:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(12, 18, 16, 0.05);
     color: var(--ink);
   }
 
   .invoice-home .select-clean:focus {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: #ffffff;
     color: var(--ink);
     border-color: var(--mint);
-    box-shadow: 0 0 0 2px rgba(143, 214, 180, 0.18);
+    box-shadow: 0 0 0 2px rgba(11, 107, 75, 0.16);
   }
 
   .invoice-home .select-clean option {
@@ -288,7 +291,7 @@ html, body { background: #050607; }
 }
 
 /* --------------------------------------------------------------------------
-   Hero — the night ledger. Giant type, serif accent, floating paper.
+   Hero — the daybreak ledger. Giant type, serif accent, glass, floating paper.
    -------------------------------------------------------------------------- */
 
 .invoice-home .home-intro {
@@ -308,11 +311,13 @@ html, body { background: #050607; }
   border: 1px solid var(--hairline-soft);
   border-radius: 24px;
   color: var(--ink);
-  background: var(--panel);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: #fbfcfa;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 44px 90px -64px rgba(12, 18, 16, 0.35);
 }
 
-/* Live shader nebula — the hero's signature layer */
+/* Live fluted-glass shader — the hero's signature layer */
 .invoice-home .hero-nebula {
   position: absolute;
   inset: 0;
@@ -325,17 +330,17 @@ html, body { background: #050607; }
   pointer-events: none;
 }
 
-.invoice-home .home-hero.is-nebula-live .hero-nebula { opacity: 0.9; }
+.invoice-home .home-hero.is-nebula-live .hero-nebula { opacity: 0.86; }
 
-/* Fallback aurora when WebGL is unavailable: two slow-moving glows */
+/* Fallback aurora when WebGL is unavailable: two soft glows */
 .invoice-home .hero-aurora {
   position: absolute;
   inset: 0;
   z-index: -3;
   pointer-events: none;
   background:
-    radial-gradient(52% 68% at 78% 8%, rgba(143, 214, 180, 0.13) 0%, transparent 62%),
-    radial-gradient(60% 76% at 10% 98%, rgba(255, 255, 255, 0.05) 0%, transparent 58%);
+    radial-gradient(52% 68% at 78% 8%, rgba(11, 107, 75, 0.12) 0%, transparent 62%),
+    radial-gradient(60% 76% at 10% 98%, rgba(255, 255, 255, 0.8) 0%, transparent 58%);
 }
 
 .invoice-home .home-hero.is-nebula-live .hero-aurora { opacity: 0; }
@@ -346,15 +351,15 @@ html, body { background: #050607; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 0.75px, transparent 0.75px);
+  background-image: radial-gradient(rgba(12, 18, 16, 0.13) 0.75px, transparent 0.75px);
   background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.55) 0%, transparent 62%);
-  mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.55) 0%, transparent 62%);
+  -webkit-mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.5) 0%, transparent 62%);
+  mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.5) 0%, transparent 62%);
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .invoice-home .hero-nebula { transition: none; opacity: 0.55; }
+  .invoice-home .hero-nebula { transition: none; opacity: 0.7; }
   .invoice-home .hero-aurora { opacity: 0; }
 }
 
@@ -371,9 +376,10 @@ html, body { background: #050607; }
   padding: 8px 14px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.36) 52%, rgba(160, 190, 176, 0.07));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 52%, rgba(11, 107, 75, 0.08));
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px -12px rgba(12, 18, 16, 0.35);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
@@ -387,8 +393,8 @@ html, body { background: #050607; }
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 10px rgba(143, 214, 180, 0.8);
+  background: var(--mint-bright);
+  box-shadow: 0 0 0 3px rgba(88, 199, 156, 0.18), 0 0 10px rgba(88, 199, 156, 0.8);
 }
 
 .invoice-home .home-hero h1 {
@@ -437,24 +443,24 @@ html, body { background: #050607; }
   min-height: 48px;
   padding: 0 26px;
   overflow: hidden;
-  border: 1px solid #ffffff;
+  border: 1px solid #0c1210;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #e9ecef 55%, #d6dbd7 100%);
-  color: #101410;
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  color: #ffffff;
   font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  transition: box-shadow 0.35s ease, filter 0.35s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 26px -16px rgba(12, 18, 16, 0.6);
+  transition: box-shadow 0.35s ease, filter 0.35s ease, transform 0.25s var(--ease-out);
 }
 
 .invoice-home .home-start::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.24) 50%, transparent 70%);
   transform: translateX(-130%);
   transition: transform 0.65s ease;
   pointer-events: none;
@@ -463,8 +469,7 @@ html, body { background: #050607; }
 .invoice-home .home-start:hover::after { transform: translateX(130%); }
 
 .invoice-home .home-start:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f2f5f3 50%, #dee5e0 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 26px rgba(186, 226, 205, 0.3), 0 6px 18px rgba(226, 240, 232, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 26px rgba(88, 199, 156, 0.3), 0 16px 28px -16px rgba(12, 18, 16, 0.55);
 }
 
 .invoice-home .home-start:active { filter: brightness(0.96); }
@@ -483,7 +488,7 @@ html, body { background: #050607; }
   padding: 0 22px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.4) 48%, rgba(150, 180, 168, 0.08));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55) 48%, rgba(11, 107, 75, 0.06));
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--ink);
@@ -492,13 +497,14 @@ html, body { background: #050607; }
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 22px -18px rgba(12, 18, 16, 0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, transform 0.25s var(--ease-out);
 }
 
 .invoice-home .home-ghost:hover {
-  border-color: rgba(220, 235, 228, 0.6);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 22px rgba(170, 210, 190, 0.2);
+  border-color: rgba(12, 18, 16, 0.36);
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 22px rgba(88, 199, 156, 0.22);
 }
 
 .invoice-home .home-start:focus-visible,
@@ -559,18 +565,29 @@ html, body { background: #050607; }
   perspective: 1200px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .invoice-home .home-preview {
+    animation: qbf-float 7s ease-in-out infinite alternate;
+  }
+
+  @keyframes qbf-float {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+  }
+}
+
 .invoice-home .home-preview-paper {
   position: relative;
   width: min(100%, 360px);
   padding: 24px 22px 28px;
   background: var(--sheet);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 3px;
+  border: 1px solid rgba(12, 18, 16, 0.12);
+  border-radius: 4px;
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    0 18px 44px -18px rgba(0, 0, 0, 0.65),
-    0 44px 110px -30px rgba(0, 0, 0, 0.7),
-    0 0 90px -30px rgba(143, 214, 180, 0.24);
+    0 1px 2px rgba(12, 18, 16, 0.06),
+    0 16px 36px -16px rgba(12, 18, 16, 0.3),
+    0 44px 90px -36px rgba(12, 18, 16, 0.28),
+    0 0 70px -24px rgba(11, 107, 75, 0.22);
   font-family: var(--font-mono);
   color: var(--sheet-ink);
   transform-style: preserve-3d;
@@ -740,7 +757,7 @@ html, body { background: #050607; }
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(143, 214, 180, 0.4);
+  text-decoration-color: rgba(11, 107, 75, 0.35);
 }
 
 .invoice-home .homepage-business-offer a:hover {
@@ -749,7 +766,65 @@ html, body { background: #050607; }
 }
 
 /* --------------------------------------------------------------------------
-   Editor frame — the paper object on the dark desk
+   Moving ticker — a strip of quiet promises under the hero
+   -------------------------------------------------------------------------- */
+
+.invoice-home .home-ticker {
+  margin: 26px 0 0;
+  padding: 15px 0;
+  overflow: hidden;
+  border-block: 1px solid var(--hairline-soft);
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.invoice-home .home-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: qbf-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.invoice-home .home-ticker:hover .home-ticker-track {
+  animation-play-state: paused;
+}
+
+.invoice-home .home-ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 26px;
+  padding-right: 26px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.invoice-home .home-ticker-group i {
+  font-style: normal;
+  color: var(--mint-bright);
+}
+
+@keyframes qbf-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-home .home-ticker-track { animation: none; }
+}
+
+@media print {
+  .invoice-home .home-ticker { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Editor frame — the paper object resting on the desk
    -------------------------------------------------------------------------- */
 
 .invoice-home .invoice-sheet-wrapper {
@@ -758,7 +833,7 @@ html, body { background: #050607; }
   align-items: stretch;
   gap: 0;
   width: 100%;
-  margin: 30px auto 56px;
+  margin: 34px auto 56px;
   animation: none;
 }
 
@@ -791,13 +866,13 @@ html, body { background: #050607; }
   max-width: none;
   min-width: 0;
   margin-top: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 3px;
+  border: 1px solid rgba(12, 18, 16, 0.1);
+  border-radius: 4px;
   box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.32),
-    0 22px 60px -22px rgba(0, 0, 0, 0.7),
-    0 60px 140px -40px rgba(0, 0, 0, 0.72),
-    0 0 110px -40px rgba(143, 214, 180, 0.18);
+    0 1px 2px rgba(12, 18, 16, 0.04),
+    0 18px 40px -20px rgba(12, 18, 16, 0.24),
+    0 48px 100px -44px rgba(12, 18, 16, 0.22),
+    0 0 80px -40px rgba(11, 107, 75, 0.18);
   transform: none !important;
 }
 
@@ -846,7 +921,7 @@ html, body { background: #050607; }
 .invoice-home .seo-section a,
 .invoice-home .faq-body a {
   color: var(--mint);
-  text-decoration-color: rgba(143, 214, 180, 0.35);
+  text-decoration-color: rgba(11, 107, 75, 0.35);
   text-underline-offset: 3px;
 }
 
@@ -905,7 +980,7 @@ html, body { background: #050607; }
   line-height: 1.65;
 }
 
-/* Cards — flat dark panels with hairlines */
+/* Cards — white panels with hairline borders and soft lift */
 
 .invoice-home .seo-cards-grid {
   gap: 16px;
@@ -921,7 +996,10 @@ html, body { background: #050607; }
   background: var(--panel);
   border: 1px solid var(--hairline-soft);
   border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 30px -26px rgba(12, 18, 16, 0.28);
+  transition: transform 0.35s var(--ease-out), border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .invoice-home .modern-guide-card::before {
@@ -930,9 +1008,12 @@ html, body { background: #050607; }
 }
 
 .invoice-home .seo-card:hover {
-  transform: none;
-  border-color: var(--hairline);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-color: rgba(11, 107, 75, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 22px 40px -24px rgba(12, 18, 16, 0.24),
+    0 0 0 3px rgba(11, 107, 75, 0.05);
+  transform: translateY(-3px);
 }
 
 .invoice-home .seo-card-title {
@@ -1140,7 +1221,7 @@ html, body { background: #050607; }
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(143, 214, 180, 0.35);
+  text-decoration-color: rgba(11, 107, 75, 0.35);
 }
 
 .invoice-home .home-guide-link:hover {
@@ -1178,12 +1259,24 @@ html, body { background: #050607; }
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.invoice-home .faq-summary:hover {
+  color: var(--mint);
 }
 
 .invoice-home .faq-chevron {
   color: var(--ink-3);
   font-family: var(--font-mono);
   font-size: 0.72rem;
+  transition: transform 0.3s var(--ease-out), color 0.3s ease;
+}
+
+.invoice-home .faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--mint);
 }
 
 .invoice-home .faq-body {
@@ -1204,11 +1297,15 @@ html, body { background: #050607; }
 
 .invoice-home .home-share-card {
   padding: clamp(24px, 4vw, 44px);
-  background: var(--panel);
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(11, 107, 75, 0.06), transparent 62%),
+    var(--panel);
   border: 1px solid var(--hairline-soft);
   border-radius: 18px;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 50px -40px rgba(12, 18, 16, 0.3);
 }
 
 .invoice-home .home-share h2 {
@@ -1234,7 +1331,7 @@ html, body { background: #050607; }
   padding: 0 18px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.42) 50%, rgba(150, 180, 168, 0.07));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.6) 50%, rgba(11, 107, 75, 0.05));
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--ink);
@@ -1243,25 +1340,26 @@ html, body { background: #050607; }
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 18px -16px rgba(12, 18, 16, 0.35);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s var(--ease-out), background 0.3s ease;
 }
 
 .invoice-home .btn-social:hover {
-  border-color: rgba(220, 235, 228, 0.6);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 20px rgba(170, 210, 190, 0.18);
-  transform: none;
+  border-color: rgba(12, 18, 16, 0.36);
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 20px rgba(88, 199, 156, 0.22);
+  transform: translateY(-1px);
 }
 
 .invoice-home .btn-social.btn-social--solid {
-  background: linear-gradient(180deg, #ffffff 0%, #e9ecef 55%, #d6dbd7 100%);
-  border-color: #ffffff;
-  color: #101410;
+  background: linear-gradient(180deg, #1c2620 0%, #0c1210 55%, #060a08 100%);
+  border-color: #0c1210;
+  color: #ffffff;
 }
 
 .invoice-home .btn-social.btn-social--solid:hover {
-  border-color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 22px rgba(186, 226, 205, 0.26);
+  border-color: #0c1210;
+  box-shadow: 0 0 22px rgba(88, 199, 156, 0.26), 0 12px 24px -16px rgba(12, 18, 16, 0.5);
 }
 
 /* --------------------------------------------------------------------------
@@ -1386,7 +1484,27 @@ html, body { background: #050607; }
   @keyframes qbf-in-btn { from { opacity: 0; transform: translateY(16px) scale(0.95); } to { opacity: 1; } }
 }
 
-.invoice-home .is-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+.invoice-home .is-in { animation: none !important; opacity: 1 !important; }
+
+/* Scroll reveal for sections below the hero. Only active once JS adds
+   .has-reveal to <html>; without JS everything stays visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.has-reveal .invoice-home [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    filter: blur(6px);
+    transition:
+      opacity 0.85s var(--ease-out) var(--rd, 0s),
+      transform 0.85s var(--ease-out) var(--rd, 0s),
+      filter 0.85s var(--ease-out) var(--rd, 0s);
+  }
+
+  html.has-reveal .invoice-home [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
 
 /* --------------------------------------------------------------------------
    Responsive
@@ -1465,12 +1583,21 @@ html, body { background: #050607; }
   }
 }
 
-/* Desktop pointer parallax on the hero paper is applied via a CSS variable
-   set from JS; touch devices and reduced motion keep it static. */
+/* Desktop-only pointer effects: paper tilt + magnetic buttons. Touch and
+   reduced-motion devices keep the static layout. */
 @media screen and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .invoice-home .home-preview-paper {
     transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
     transition: transform 0.18s linear;
+  }
+
+  .invoice-home .home-start,
+  .invoice-home .home-ghost {
+    transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  }
+
+  .invoice-home .home-start:active {
+    transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) scale(0.97);
   }
 }
 
@@ -1481,6 +1608,7 @@ html, body { background: #050607; }
 @media print {
   .invoice-home .home-intro,
   .invoice-home .homepage-business-offer,
+  .invoice-home .home-ticker,
   .invoice-home .home-editor-heading,
   .invoice-home .seo-section,
   .invoice-home .home-share,
