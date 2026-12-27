@@ -308,12 +308,37 @@ html, body { background: #050607; }
   border: 1px solid var(--hairline-soft);
   border-radius: 24px;
   color: var(--ink);
-  background:
-    radial-gradient(58% 82% at 76% 12%, var(--mint-glow) 0%, transparent 62%),
-    radial-gradient(70% 90% at 14% 100%, rgba(255, 255, 255, 0.05) 0%, transparent 58%),
-    var(--panel);
+  background: var(--panel);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
+
+/* Live shader nebula — the hero's signature layer */
+.invoice-home .hero-nebula {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s ease 0.1s;
+  pointer-events: none;
+}
+
+.invoice-home .home-hero.is-nebula-live .hero-nebula { opacity: 0.9; }
+
+/* Fallback aurora when WebGL is unavailable: two slow-moving glows */
+.invoice-home .hero-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 68% at 78% 8%, rgba(143, 214, 180, 0.13) 0%, transparent 62%),
+    radial-gradient(60% 76% at 10% 98%, rgba(255, 255, 255, 0.05) 0%, transparent 58%);
+}
+
+.invoice-home .home-hero.is-nebula-live .hero-aurora { opacity: 0; }
 
 /* Blueprint dot grid, faded at the edges */
 .invoice-home .home-hero::before {
@@ -326,6 +351,16 @@ html, body { background: #050607; }
   -webkit-mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.55) 0%, transparent 62%);
   mask-image: radial-gradient(120% 100% at 60% 0%, rgba(0, 0, 0, 0.55) 0%, transparent 62%);
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-home .hero-nebula { transition: none; opacity: 0.55; }
+  .invoice-home .hero-aurora { opacity: 0; }
+}
+
+@media print {
+  .invoice-home .hero-nebula,
+  .invoice-home .hero-aurora { display: none; }
 }
 
 .invoice-home .home-hero-copy > .home-kicker {
