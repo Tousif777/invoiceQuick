@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quickbillfree-v54';
+const CACHE_NAME = 'quickbillfree-v56';
 const STATIC_ASSETS = [
   './',
   'index.html',
@@ -7,7 +7,7 @@ const STATIC_ASSETS = [
   'homepage.css?v=14',
   'editor.css?v=2',
   'js/qrcode-generator.js',
-  'js/invoice.js?v=14',
+  'js/invoice.js?v=16',
   'js/html2pdf.bundle.min.js',
   'embed.html',
   'freshbooks-alternative.html',

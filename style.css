@@ -938,6 +938,21 @@ body {
   color: #ffffff;
 }
 
+.invoice-sheet.layout-creative .invoice-stamp-badge {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.92);
+  outline-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.invoice-sheet.layout-creative .invoice-stamp-badge.stamp-overdue,
+.invoice-sheet.layout-creative .invoice-stamp-badge.stamp-void {
+  color: #ffe2dc;
+  border-color: #ffd0c7;
+  outline-color: rgba(255, 208, 199, 0.6);
+  background: rgba(185, 58, 40, 0.32);
+}
+
 .invoice-sheet.layout-creative .items-table th {
   background: var(--inv-accent-soft);
   color: var(--inv-accent-deep);
